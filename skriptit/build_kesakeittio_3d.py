@@ -1,8 +1,7 @@
 """Kesäkeittiön 3D-mallit selaimeen (three.js) pohjasta kesakeittio_3d_pohja.html.
 
-Tuottaa:
-  kesakeittio_VE1/kesakeittio_VE1_3d.html
-  kesakeittio_VE2/kesakeittio_VE2_3d.html   (terassivalinta VE2A katkaistu / VE2B säilyy)
+Tuottaa (valittu vaihtoehto VE2A, terassi katkaistu):
+  kesakeittio_VE2/kesakeittio_VE2A_3d.html
 Mitat samat kuin build_kesakeittio.py:ssä.
 """
 import os
@@ -15,9 +14,10 @@ DIMS = {
     "1": """      <dt>Liukuovi</dt><dd>n. 900 × 1900, etusivu</dd>
       <dt>Takaseinä</dt><dd>umpi</dd>
       <dt>Pääty, etusivu</dt><dd>lasi koko korkeus</dd>""",
-    "2": """      <dt>Etureunan pilarit</dt><dd>3 kpl, jako 1524</dd>
+    "2": """      <dt>Etureunan pilarit</dt><dd>3 kpl, jako 1374</dd>
       <dt>Lasiseinä</dt><dd>välipalkin alla, y 1046</dd>
-      <dt>Liukuovi</dt><dd>n. 1205 × 2240</dd>
+      <dt>Liukuovi</dt><dd>n. 1155 × 2240</dd>
+      <dt>Pääty</dt><dd>liukuovet 4 kpl, n. 1900</dd>
       <dt>Sisätila</dt><dd>n. 3,9 × 3,2 m</dd>
       <dt>Takaseinä</dt><dd>umpi</dd>""",
 }
@@ -29,12 +29,10 @@ DESC = {"1": "Lasitettu etusivu, liukuovi etusivulla",
         "2": "Lasiseinä välipalkin linjassa, edessä avoin katos"}
 
 src = open(SRC, encoding="utf-8").read()
-for ve, folder in (("1", "kesakeittio_VE1"), ("2", "kesakeittio_VE2")):
-    html = (src.replace("__VE__", ve).replace("__VE_DESC__", DESC[ve]).replace("<!--VE_DIMS-->", DIMS[ve])
-            .replace("<!--VE2_TERRACE-->", TERRACE if ve == "2" else ""))
-    if ve == "2":
-        html = html.replace("<h1>Kesäkeittiö VE2</h1>", '<h1>Kesäkeittiö <span id="ve-name">VE2A</span></h1>')
-    out = os.path.join(ROOT, folder, f"kesakeittio_VE{ve}_3d.html")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, "w", encoding="utf-8").write(html)
-    print("saved", out)
+# valittu vaihtoehto VE2A: terassi katkaistu, ei terassivalintaa
+html = (src.replace("__VE__", "2").replace("__VE_DESC__", DESC["2"]).replace("<!--VE_DIMS-->", DIMS["2"])
+        .replace("<!--VE2_TERRACE-->", "").replace("<h1>Kesäkeittiö VE2</h1>", "<h1>Kesäkeittiö VE2A</h1>")
+        .replace("<title>Kesäkeittiö VE2 3D</title>", "<title>Kesäkeittiö VE2A 3D</title>"))
+out = os.path.join(ROOT, "kesakeittio_VE2", "kesakeittio_VE2A_3d.html")
+open(out, "w", encoding="utf-8").write(html)
+print("saved", out)

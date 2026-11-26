@@ -59,7 +59,7 @@
 <aside class="panel" id="panel">
   <div class="head">
     <h1>Kesäkeittiö VE__VE__</h1>
-    <p class="sub">__VE_DESC__ · luonnos 24.11.2026</p>
+    <p class="sub">__VE_DESC__ · luonnos 26.11.2026</p>
     <button id="collapse" aria-label="Pienennä paneeli" title="Pienennä">–</button>
   </div>
   <div>
@@ -137,13 +137,15 @@
   const VE = '__VE__', VE2 = VE !== '1';
   const TAN = Math.tan(22.5 * Math.PI / 180), COS = Math.cos(22.5 * Math.PI / 180);
   const SLAB_X1 = 6302, KX1 = 5465 + 4000, WALL_J = 5465, LOG_END = 5630;
-  const FY0 = -1360, FY1 = 4265, TERR_Y = -735, TSLAB_Y1 = 1600, STRIP_X0 = 2430;
+  const FY0 = -690, FY1 = 4265, TERR_Y = -65, TSLAB_Y1 = 1600, STRIP_X0 = 2430;
   const P2 = 57.5, PF = -65 + P2, PR = 4265 - P2, YC = 2100;
   const PU1 = (PF + YC) / 2, PU2 = (PR + YC) / 2;
   const PY_END = [PF, PU1, YC, PU2, PR];
-  const X_IN = SLAB_X1 + P2, X_OUT = KX1 - P2;
+  const GABLE_IN = 150;                                              // päätypilarit sisempänä (päädyn liukuovet)
+  const X_IN = SLAB_X1 + P2, X_OUT = KX1 - P2 - GABLE_IN;
   const PX = [0, 1, 2, 3].map(i => X_IN + i * (X_OUT - X_IN) / 3);
-  const PXF = VE2 ? [X_IN, (X_IN + X_OUT) / 2, X_OUT] : PX;          // VE2: etureunassa 3 pilaria
+  const FRONT_IN = 150;                                              // VE2: 1. etupilari sisempänä laatan päädystä
+  const PXF = VE2 ? [X_IN + FRONT_IN, (X_IN + FRONT_IN + X_OUT) / 2, X_OUT] : PX;   // VE2: etureunassa 3 pilaria
   const GW_Y = PU1, MUL = 90;                                        // VE2 lasiseinä välipalkin linjassa
   const MAIN_RIDGE = 3300, MAIN_T = 130, K_RIDGE = 3130;
   const ROOF_BUILD = 50 + 98 / COS, NOTCH = 30;
@@ -151,8 +153,7 @@
   const ktop = y => K_RIDGE - Math.abs(y - YC) * TAN;
   const mtop = y => MAIN_RIDGE - Math.abs(y - YC) * TAN;
   const beamTop = y => ktop(y) - ROOF_BUILD + NOTCH;
-  let LONG_Y = [0, 1, 2, 3, 4, 5].map(i => FY0 + 48 + i * (FY1 - FY0 - 96) / 5);
-  if (VE2) { const a = FY0 + 48, r = FY1 - 48; LONG_Y = [a, (a + GW_Y) / 2, GW_Y, GW_Y + (r - GW_Y) / 3, GW_Y + 2 * (r - GW_Y) / 3, r]; }
+  const LONG_Y = [FY0 + 48, ...PY_END];                             // pituuspalkit pilarilinjoissa
 
   // ---------------------------------------------------------------- three.js
   const stage = document.getElementById('stage');
@@ -285,7 +286,7 @@
   box(E, 4200, 5160, 1265, 1280, 970, 1900, mat.trim);
   box(E, 2320, 2330, 420, 1230, 165, 2050, mat.stain);
   // terassi ja kuistin pilarit
-  box(E, 2630, 6305, -735, 0, 0, 165, mat.deck);
+  box(E, 2630, 6305, -65, 0, 0, 165, mat.deck);                       // terassin uloke purettu, kuisti säilyy
   if (!VE2) box(E, 5465, 6305, 0, 1600, 0, 165, mat.deck);
   else {
     box(E, 5465, 6305, 0, GW_Y - 45, 0, 165, mat.deck);
@@ -293,7 +294,6 @@
   }
   box(E, 2630, 5465, 0, 1290, 0, 165, mat.deck);
   [4110, 5400].forEach(x => box(E, x - 55, x + 55, -55, 55, 165, 1900, mat.stain));
-  box(E, 2430, 3590, -735, -60, 0, 165, mat.deck);                    // terassin jatke (uusi, puretun portaan tilalle)
   box(E, 2195, 2605, 1530, 2600, 2800, 4030, mat.chimney);
   box(E, 2155, 2645, 1490, 2640, 4030, 4110, mat.chimney);
 
@@ -337,12 +337,28 @@
     }
   }
   for (let x = STRIP_X0 + 24; x < SLAB_X1; x += 500) box(F, x - 24, x + 24, FY0 + 96, TERR_Y - 96, -123, 0, mat.frame);
-  const footG = new THREE.CylinderGeometry(0.125, 0.125, 0.45, 16);
-  const FT = groups.foot;
-  const footAt = (x, y) => { const m = add(FT, footG, mat.foot); m.position.copy(V(x, y, -348)); };
+  // perustukset: T-anturapalkki (U), jalka 600x100 eristeen päällä murskeen alla (-450..-350), näkyvä varsi
+  // 220x220 (-350..-130) lattian reunan sisäpuolella (takalinjalla seinän tasossa); harkot 400x400x100 + teräsjalat
+  const FT = groups.foot, AB = 600, AV = 220, FX0 = SLAB_X1 + 10, RX0_ = WALL_J + 10, GX1 = X_OUT + AB / 2;
+  const GXV = X_OUT + AV / 2;
+  box(FT, FX0, GX1, PF - AB / 2, PF + AB / 2, -450, -350, mat.foot);                      // jalat
+  box(FT, RX0_, GX1, PR - AB / 2, PR + AB / 2, -450, -350, mat.foot);
+  box(FT, X_OUT - AB / 2, GX1, PF + AB / 2, PR - AB / 2, -450, -350, mat.foot);
+  box(FT, FX0, GXV, PF - AV / 2, PF + AV / 2, -350, -130, mat.foot);                      // varret
+  box(FT, RX0_, GXV, FY1 - AV, FY1, -350, -130, mat.foot);
+  box(FT, X_OUT - AV / 2, GXV, PF + AV / 2, FY1 - AV, -350, -130, mat.foot);
+  const onBeam = (x, y) => (Math.abs(y - PF) < AB / 2 && x > FX0) || (Math.abs(y - PR) < AB / 2 && x > RX0_) ||
+    (Math.abs(x - X_OUT) < AB / 2 + 60 && y >= PF - AB / 2 && y <= PR + AB / 2);
+  const done = [];
+  const footAt = (x, y) => {
+    if (onBeam(x, y) || done.some(([a, b]) => Math.hypot(a - x, b - y) < 50)) return;
+    done.push([x, y]);
+    box(FT, x - 200, x + 200, y - 200, y + 200, -450, -350, mat.foot);                   // harkko murskeen alla
+    box(FT, x - 20, x + 20, y - 20, y + 20, -350, -129, mat.steel);                      // säädettävä teräsjalka
+  };
   PX.slice(1).forEach(x => LONG_Y.forEach(y => footAt(x, y)));
-  [0, 1, 2, 3].map(i => STRIP_X0 + 120 + i * (X_IN - STRIP_X0 - 120) / 3).forEach(x => [LONG_Y[0], TERR_Y - 48].forEach(y => footAt(x, y)));
-  LONG_Y.filter(y => y < 0 || y > TSLAB_Y1).forEach(y => footAt(X_IN, y));
+  [0, 1, 2, 3].map(i => STRIP_X0 + 120 + i * (X_IN - STRIP_X0 - 120) / 3).forEach(x => footAt(x, LONG_Y[0]));
+  LONG_Y.filter(y => y < 135 || y > TSLAB_Y1).forEach(y => footAt(X_IN, y));
 
   // ---------------------------------------------------------------- pilarit, palkit
   const PO = groups.posts, BE = groups.beams, RA = groups.rafters, BA = groups.battens, TR = groups.trim;
@@ -395,11 +411,28 @@
   box(RF, LOG_END, KX1, FY1 - 34, FY1 - 22, 0, rearTop, mat.ply);
   const GF = 45, under = y => ktop(y) - ROOF_BUILD;
   // päätyseinän lasit pilarien välissä vasojen alapintaan asti
-  for (let i = VE2 ? 1 : 0; i < 4; i++) {
+  // päädyn liukuovet lattian päällä pilarien ulkopuolella, ylätuki 48x98 reunapalkkien tasolla,
+  // kiinteä lasi ylätuen yläpuolella pilarien välissä (VE1: etummainen väli lasitettu kokonaan)
+  const hdr0 = beamTop(PF) - 123, hdr1 = hdr0 + 98, gdTop = hdr0 - 60;
+  const gy0 = (VE2 ? PU1 : PF) - P2, gy1 = FY1 - 25, gx0 = X_OUT + P2;
+  for (let i = 0; i < 4; i++) {
     const a = PY_END[i] + P2, b = PY_END[i + 1] - P2;
-    prismX(W, [[a, 28 + GF], [b, 28 + GF], [b, under(b) - GF], [a, under(a) - GF]], X_OUT - 6, X_OUT + 6, mat.pane).castShadow = false;
-    box(W, X_OUT - 30, X_OUT + 30, a, b, 28, 28 + GF, mat.stain);
+    if (VE2 && i === 0) continue;
+    const z0 = (!VE2 && i === 0) ? 28 : hdr1;
+    prismX(W, [[a, z0 + GF], [b, z0 + GF], [b, under(b) - GF], [a, under(a) - GF]], X_OUT - 6, X_OUT + 6, mat.pane).castShadow = false;
+    box(W, X_OUT - 30, X_OUT + 30, a, b, z0, z0 + GF, mat.stain);
     slopeBox(W, X_OUT - 30, X_OUT + 30, a, b, under, GF, mat.stain);
+  }
+  box(W, gx0, gx0 + 48, gy0, gy1, hdr0, hdr1, mat.stain);                       // ylätuki
+  box(W, gx0 + 10, KX1 - 15, gy0, gy1, 28, 40, mat.steel);                      // alakisko
+  box(W, gx0 + 10, gx0 + 48, gy0, gy1, gdTop, hdr0, mat.steel);                // yläkisko
+  const gw = (gy1 - gy0) / 4;
+  for (let k = 0; k < 4; k++) {
+    const xk = gx0 + 35 + (k % 3) * 35, ya = gy0 + k * gw - (k ? 40 : 0), yb = gy0 + (k + 1) * gw + (k < 3 ? 40 : 0);
+    box(W, xk - 6, xk + 6, ya, yb, 40 + GF, gdTop - GF, mat.pane, false);
+    box(W, xk - 10, xk + 10, ya, yb, 40, 40 + GF, mat.stain);
+    box(W, xk - 10, xk + 10, ya, yb, gdTop - GF, gdTop, mat.stain);
+    [ya, yb - GF].forEach(y => box(W, xk - 10, xk + 10, y, y + GF, 40, gdTop, mat.stain));
   }
   // etusivun lasit pilarien välissä reunapalkin alapintaan asti
   const edgeBot = beamTop(PF) - 123;
