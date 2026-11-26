@@ -1,6 +1,6 @@
 # Kesäkeittiö – projektin tila
 
-Päivitetty 26.11.2026. Tiedostorakenne: ks. `LUEMINUT.md`. GitHub: yksityinen repo `jasuomi/kesakeittio`, viimeisin commit `b612a3c` (pushaus käyttäjällä).
+Päivitetty 26.11.2026. Tiedostorakenne: ks. `LUEMINUT.md`. GitHub: yksityinen repo `jasuomi/kesakeittio`, viimeisin commit `2e972ea` (pushaus käyttäjällä).
 
 ## Kohde
 
