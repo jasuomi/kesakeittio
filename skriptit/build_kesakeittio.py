@@ -89,7 +89,7 @@ K_RIDGE = MAIN_RIDGE - MAIN_T - GAP_ROOF              # 3130 keittiökaton yläp
 RAFTER_H, BATTEN, SHEET = 98, 25, 25                   # vasa 48x98, rima 25x50, valokate ~25
 ROOF_BUILD = BATTEN + SHEET + RAFTER_H / COS           # pystymitta katon pinnasta vasan alapintaan
 NOTCH = 30
-EDGE_B, PURL_B, RIDGE_B = 123, 198, 198     # sahatavara C24
+EDGE_B, PURL_B, RIDGE_B = 123, 225, 225     # reunapalkki C24, väli- ja harjapalkit GL30c
 EAVE_Y0, EAVE_Y1 = -600, 4800
 RX0, RX1 = 5650, KX1 + 500      # katon alku hirsien päiden jälkeen .. päätyräystäs
 BEAM_X0 = WALL_J                # harja- ja välipalkit alkavat hirsipäädystä (teräskannake)
@@ -108,10 +108,10 @@ def beam_top(y):
     return ktop(y) - ROOF_BUILD + NOTCH
 
 
-EDGE_W, PURL_W = 48, 96         # reunapalkki 48x123, väli- ja harjapalkki 2x48x198 (pilarien keskilinjalla)
+EDGE_W, PURL_W = 48, 90         # reunapalkki 48x123, väli- ja harjapalkki GL30c 90x225 (pilarien keskilinjalla)
 BW_OF = {EDGE_B: EDGE_W, PURL_B: PURL_W}
-BEAMS = [(PF, EDGE_B, "reunapalkki 48x123"), (PU1, PURL_B, "välipalkki 2x48x198"),
-         (YC, RIDGE_B, "harjapalkki 2x48x198"), (PU2, PURL_B, "välipalkki 2x48x198"),
+BEAMS = [(PF, EDGE_B, "reunapalkki 48x123"), (PU1, PURL_B, "välipalkki GL30c 90x225"),
+         (YC, RIDGE_B, "harjapalkki GL30c 90x225"), (PU2, PURL_B, "välipalkki GL30c 90x225"),
          (PR, EDGE_B, "reunapalkki 48x123")]
 EDGE_BOT = beam_top(PF) - EDGE_B
 PURL_BOT = beam_top(PU1) - PURL_B                              # välipalkin alapinta = VE2 lasiseinän yläreuna
@@ -188,7 +188,7 @@ def finish_sheet(no, content):
     for t, x, y, h in ((f"KESÄKEITTIÖ VE{VE} - SAUNAN PÄÄTY", tb[0] + 200, tb[3] - 450, TH_SHEET * 0.8),
                        (content, tb[0] + 200, tb[3] - 900, TH_T),
                        (f"VE{VE}: {VE_DESC}", tb[0] + 200, tb[1] + 600, TH),
-                       ("Luonnos 14.11.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*", tb[0] + 200,
+                       ("Luonnos 24.11.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*", tb[0] + 200,
                         tb[1] + 200, TH * 0.85),
                        ("ARKKI", tb[2] - 1350, tb[1] + 650, TH), (f"{no}/{N_SHEETS}", tb[2] - 1350, tb[1] + 150,
                                                                   TH_SHEET)):
@@ -439,7 +439,7 @@ NOTES = NOTES_PURKU + "\n" + NOTES_LATTIA + "\n" + NOTES_SEINAT + """
 - Ruoteet 25x50 rima tai 22x100 lauta (jako valmistajan mukaan)
 - Vasat 48x98 mitallistettu k900
 - Reunapalkit sahatavara C24 48x123 (jänne 1016/1524)
-- Väli- ja harjapalkit 2x48x198 C24 naulattuna pariksi (jänne 3,94 m), kiinnitys hirsipäätyyn
+- Väli- ja harjapalkit liimapuu GL30c 90x225 (jänne 3,94 m), kiinnitys hirsipäätyyn
   teräskannakkeilla (läpipultit), rakennus v. 1990 - ei painumavaraa
 - Keittiökatto 40 mm nykyisen katon alapinnan alapuolella
 #JÄYKISTYS
@@ -495,8 +495,6 @@ for y, h, lab in BEAMS:
     x0 = EDGE_X0 if h == EDGE_B else BEAM_X0
     bw = BW_OF[h]
     v1.rect(x0, y - bw / 2, RX1 - 48, y + bw / 2, "K-BEAM")
-    if bw == PURL_W:
-        v1.line((x0, y), (RX1 - 48, y), "K-BEAM")
     v1.text(lab, 7900, y + P / 2 + 30, layer="K-BEAM", align=TA.BOTTOM_CENTER)
     if h != EDGE_B:                                          # teräskannake hirsipäätyyn
         v1.rect(WALL_J, y - bw / 2 - 20, WALL_J + 80, y + bw / 2 + 20, "K-STEEL")
@@ -551,7 +549,7 @@ for n, x in (("G", 0), ("H", 2400), ("J", 5400)):
     v1.text(n, x, -2050, align=TA.MIDDLE_CENTER)
     v1.line((x, -1850), (x, -1650), "K-TEXT")
 title("1  KATTORAKENNE JA PILARIT 1:50", 750, 13900,
-      "pilarit liimapuu 115x115, palkit sahatavara C24, vasat 48x98 k900")
+      "pilarit liimapuu 115x115, väli- ja harjapalkit GL30c 90x225, reunapalkit C24, vasat 48x98 k900")
 
 ny_end = notes(14000, 13900)
 assert ny_end > 375 + 2500 + 150, f"selitykset eivät mahdu: {ny_end}"
@@ -686,8 +684,6 @@ v3.line((FY0, 0), (FY1, 0), "K-FLOOR")
 for y, h, _ in BEAMS:
     t = beam_top(y)
     v3.rect(y - BW_OF[h] / 2, t - h, y + BW_OF[h] / 2, t, "K-BEAM")
-    if h == PURL_B:
-        v3.line((y, t - h), (y, t), "K-BEAM")
     v3.rect(y - P / 2, 0, y + P / 2, t - h, "K-POST")
 under = lambda y: ktop(y) - ROOF_BUILD                       # vasojen alapinta päätylinjassa
 for i, (a, b) in enumerate(zip(PY_END, PY_END[1:])):

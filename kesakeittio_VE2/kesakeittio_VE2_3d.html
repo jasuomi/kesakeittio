@@ -59,7 +59,7 @@
 <aside class="panel" id="panel">
   <div class="head">
     <h1>Kesäkeittiö <span id="ve-name">VE2A</span></h1>
-    <p class="sub">Lasiseinä välipalkin linjassa, edessä avoin katos · luonnos 14.11.2026</p>
+    <p class="sub">Lasiseinä välipalkin linjassa, edessä avoin katos · luonnos 24.11.2026</p>
     <button id="collapse" aria-label="Pienennä paneeli" title="Pienennä">–</button>
   </div>
   <div>
@@ -121,12 +121,12 @@
       <dt>Katto</dt><dd>22,5° · +3.130</dd>
       <dt>Reunapalkin alla</dt><dd>1980 lattiasta</dd>
       <dt>Pilarit</dt><dd>115 × 115 GL</dd>
-      <dt>Väli- ja harjapalkit</dt><dd>2 × 48 × 198</dd>
+      <dt>Väli- ja harjapalkit</dt><dd>liimapuu GL30c 90 × 225</dd>
       <dt>Reunapalkit</dt><dd>48 × 123</dd>
       <dt>Vasat</dt><dd>48 × 98 k900</dd>
       <dt>Etureunan pilarit</dt><dd>3 kpl, jako 1524</dd>
       <dt>Lasiseinä</dt><dd>välipalkin alla, y 1046</dd>
-      <dt>Liukuovi</dt><dd>n. 1205 × 2300</dd>
+      <dt>Liukuovi</dt><dd>n. 1205 × 2240</dd>
       <dt>Sisätila</dt><dd>n. 3,9 × 3,2 m</dd>
       <dt>Takaseinä</dt><dd>umpi</dd>
       <dt>Tuulisiteet</dt><dd>X 40 × 2</dd>
@@ -354,11 +354,10 @@
   // ---------------------------------------------------------------- pilarit, palkit
   const PO = groups.posts, BE = groups.beams, RA = groups.rafters, BA = groups.battens, TR = groups.trim;
   [[PXF, PF], [PX, PR]].forEach(([xs_, y]) => xs_.forEach(x => box(PO, x - P2, x + P2, y - P2, y + P2, -123, beamTop(y) - 123, mat.stain)));
-  [[PU1, 198], [YC, 198], [PU2, 198]].forEach(([y, h]) => box(PO, X_OUT - P2, X_OUT + P2, y - P2, y + P2, -123, beamTop(y) - h, mat.stain));
-  [[PF, 123, 5700], [PR, 123, 5700], [PU1, 198, WALL_J], [YC, 198, WALL_J], [PU2, 198, WALL_J]].forEach(([y, h, x0]) => {
-    const bw = h === 123 ? 24 : 48;
-    if (bw === 48) [[y - 48, y - 1], [y + 1, y + 48]].forEach(([a, b]) => box(BE, x0, RX1 - 48, a, b, beamTop(y) - h, beamTop(y), mat.stain));
-    else box(BE, x0, RX1 - 48, y - bw, y + bw, beamTop(y) - h, beamTop(y), mat.stain);
+  [[PU1, 225], [YC, 225], [PU2, 225]].forEach(([y, h]) => box(PO, X_OUT - P2, X_OUT + P2, y - P2, y + P2, -123, beamTop(y) - h, mat.stain));
+  [[PF, 123, 5700], [PR, 123, 5700], [PU1, 225, WALL_J], [YC, 225, WALL_J], [PU2, 225, WALL_J]].forEach(([y, h, x0]) => {
+    const bw = h === 123 ? 24 : 45;
+    box(BE, x0, RX1 - 48, y - bw, y + bw, beamTop(y) - h, beamTop(y), mat.stain);
     if (x0 === WALL_J) box(BE, WALL_J, WALL_J + 80, y - 65, y + 65, beamTop(y) - h - 60, beamTop(y) - h, mat.steel);
   });
   // vasat 48x98 k900, ruoteet 25x50
@@ -418,7 +417,7 @@
   };
   if (VE2) {
     // VE2: kantamaton lasiseinä välipalkin alla, karmitolpat 90x90, 3 moduulia, liukuovi keskellä
-    const purlBot = beamTop(PU1) - 198, gx0 = WALL_J + MUL, gx1 = X_OUT - P2;
+    const purlBot = beamTop(PU1) - 225, gx0 = WALL_J + MUL, gx1 = X_OUT - P2;
     const mod = (gx1 - gx0 - 2 * MUL) / 3;
     const mods = [0, 1, 2].map(i => [gx0 + i * (mod + MUL), gx0 + i * (mod + MUL) + mod]);
     box(W, WALL_J, WALL_J + MUL, GW_Y - 45, GW_Y + 45, 0, purlBot, mat.stain);       // aloitustolppa J-päätyä vasten
@@ -468,7 +467,7 @@
     mesh.position.copy(a).addScaledVector(d, 0.5);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
   }
-  const postTop = new Map([[PF, beamTop(PF) - 123], [PR, beamTop(PR) - 123], [PU1, beamTop(PU1) - 198], [PU2, beamTop(PU2) - 198]]);
+  const postTop = new Map([[PF, beamTop(PF) - 123], [PR, beamTop(PR) - 123], [PU1, beamTop(PU1) - 225], [PU2, beamTop(PU2) - 225]]);
   const rx = X_OUT - P2 - 15;
   [[PF, PU1], [PU2, PR]].forEach(([ya, yb]) => {
     const a = ya + P2, b = yb - P2, zt = Math.min(postTop.get(ya), postTop.get(yb)) - 150;

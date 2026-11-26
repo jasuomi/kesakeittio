@@ -17,7 +17,7 @@ DIMS = {
       <dt>Pääty, etusivu</dt><dd>lasi koko korkeus</dd>""",
     "2": """      <dt>Etureunan pilarit</dt><dd>3 kpl, jako 1524</dd>
       <dt>Lasiseinä</dt><dd>välipalkin alla, y 1046</dd>
-      <dt>Liukuovi</dt><dd>n. 1205 × 2300</dd>
+      <dt>Liukuovi</dt><dd>n. 1205 × 2240</dd>
       <dt>Sisätila</dt><dd>n. 3,9 × 3,2 m</dd>
       <dt>Takaseinä</dt><dd>umpi</dd>""",
 }

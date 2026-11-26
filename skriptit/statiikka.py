@@ -1,0 +1,1084 @@
+"""Kesäkeittiön statiikkalaskelma (luonnos rakennesuunnitelmaa varten), eurokoodit + Suomen kansalliset liitteet.
+
+python skriptit/statiikka.py   ->  rakennesuunnitelma/statiikkalaskelma_VE1.md, _VE2.md, rakenneselostus.md
+
+Lähtötiedot, joita ei vielä tunneta, ovat OLETUKSET-sanakirjassa (varovaiset arvot). Kun tiedot tarkentuvat,
+muutetaan arvot ja ajetaan skripti uudelleen. Geometria on kopioitu skriptistä build_kesakeittio.py
+(sama origo ja korot) - jos piirustusten mitoitusta muutetaan, päivitä myös tämä.
+
+Yksiköt laskennassa: N, mm, MPa (N/mm = kN/m). Taivutusmomentit taulukoissa kNm.
+"""
+import math
+import os
+
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")         # pienet yhtälöryhmät: säikeistys vain hidastaa
+import numpy as np  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT_DIR = os.path.join(ROOT, "rakennesuunnitelma")
+PVM = "24.11.2026"
+
+# ================================================================ OLETUKSET (tarkennetaan)
+OLETUKSET = {
+    # tunnus: (arvo, yksikkö, selite, peruste/tila)
+    "sk": (2.75, "kN/m²", "lumikuorma maassa s_k", "OLETUS - tarkistetaan sijaintikunnasta (SFS-EN 1991-1-3 NA)"),
+    "vb0": (21.0, "m/s", "tuulen perusnopeus v_b,0", "Suomen NA, mantereella 21 m/s"),
+    "maasto": ("I", "", "maastoluokka", "OLETUS - avoin järvenranta (varovainen mökkitontille)"),
+    "KFI": (1.0, "", "kuormakerroin K_FI", "CC1 sallisi 0,9 - käytetty 1,0 (varmalla puolella)"),
+    "g_katto": (0.25, "kN/m²", "katon omapaino (kate+ruoteet+vasat), lappeen pinta-alaa kohti",
+                "valokate ~0,05; varaa raskaammalle katteelle"),
+    "g_katto_min": (0.10, "kN/m²", "katon omapaino nostotarkastelussa", "kevyin valokate"),
+    "cp_net": (-1.2, "", "katon nettopainekerroin, nosto (pääosa)", "OLETUS - VE2 avoin katos, VE1 aukot auki"),
+    "cp_net_rays": (-1.8, "", "nettopainekerroin, räystäsulokkeet", "OLETUS - alapinnan ylipaine + yläpinnan imu"),
+    "cp_seina": (1.1, "", "seinän nettopainekerroin (ulko 0,8 + sisä 0,3)", "pilarien ja karmien taivutus"),
+    "g_lattia": (0.30, "kN/m²", "lattian omapaino (kansi + runko)", ""),
+    "q_lattia": (2.5, "kN/m²", "lattian hyötykuorma q_k", "luokka A, parvekkeita/terasseja vastaava 2,5"),
+    "Q_lattia": (2.0, "kN", "lattian pistekuorma Q_k (50x50)", "luokka A"),
+    "sigma_Rd": (100.0, "kPa", "maapohjan kantokestävyys, mitoitusarvo", "OLETUS - maaperä tuntematon (routiva)"),
+    "D_routa": (1.8, "m", "anturan alapinnan syvyys maanpinnasta", "OLETUS - routimaton syvyys ilman routaeristystä"),
+    "gamma_maa": (17.0, "kN/m³", "täyttömaan tilavuuspaino", ""),
+    "B_antura_pilari": (600, "mm", "pilarin anturalaatta B x B", "ehdotus (nosto ja kantavuus)"),
+    "B_antura_lattia": (400, "mm", "lattian pilarianturan anturalaatta B x B", "ehdotus"),
+    "t_hirsi": (130, "mm", "hirren paksuus päädyssä J", "OLETUS - mitataan"),
+    "hirsi_rhok": (320, "kg/m³", "hirren ominaistiheys (C18 vastaava)", "vanha hirsi, varmalla puolella"),
+    "pilari_ala": (-150, "mm", "pilarin alapään korko (pilarikengän yläpinta)", "OLETUS"),
+}
+
+
+def O(k):
+    return OLETUKSET[k][0]
+
+
+# ================================================================ geometria (kuten build_kesakeittio.py)
+SLAB_X1, TSLAB_Y1, WALL_J, LOG_END = 6302, 1600, 5465, 5630
+FACE_B, FACE_E, TERR_Y = -65, 4265, -735
+MAIN_RIDGE, MAIN_T = 3300, 130
+ALPHA = 22.5
+TAN, COS = math.tan(math.radians(ALPHA)), math.cos(math.radians(ALPHA))
+YC = 2100
+KX1 = WALL_J + 4000
+STRIP = 5 * 125
+FY0, FY1 = TERR_Y - STRIP, FACE_E
+STRIP_X0 = 2430
+P = 115
+PF, PR = FACE_B + P / 2, FACE_E - P / 2
+PU1, PU2 = (PF + YC) / 2, (PR + YC) / 2
+PY_END = [PF, PU1, YC, PU2, PR]
+X_IN, X_OUT = SLAB_X1 + P / 2, KX1 - P / 2
+PX = [X_IN + i * (X_OUT - X_IN) / 3 for i in range(4)]
+K_RIDGE = MAIN_RIDGE - MAIN_T - 40
+ROOF_BUILD = 25 + 25 + 98 / COS
+EAVE_Y0, EAVE_Y1 = -600, 4800
+RX0, RX1 = 5650, KX1 + 500
+EDGE_X0 = 5700
+BR_X0, BR_X1 = RX0 + 24, X_OUT
+RAFT_X = []
+_x = RX1 - 24
+while _x > RX0 + 300:
+    RAFT_X.append(_x)
+    _x -= 900
+RAFT_X.append(RX0 + 24)
+RAFT_X.sort()
+CROSS_CC = 500
+BRACKET_X = WALL_J + 50          # palkin tukipiste teräskannakkeella (hyllyn keskikohta)
+
+
+def ktop(y):
+    return K_RIDGE - abs(y - YC) * TAN
+
+
+def beam_top(y):
+    return ktop(y) - ROOF_BUILD + 30
+
+
+def long_y(ve2):
+    if not ve2:
+        return [FY0 + 48 + i * (FY1 - FY0 - 96) / 5 for i in range(6)]
+    a, r = FY0 + 48, FY1 - 48
+    return [a, (a + PU1) / 2, PU1, PU1 + (r - PU1) / 3, PU1 + 2 * (r - PU1) / 3, r]
+
+
+def rafter_trib():
+    xs = RAFT_X
+    out = []
+    for i, x in enumerate(xs):
+        lo = RX0 if i == 0 else (xs[i - 1] + x) / 2
+        hi = RX1 if i == len(xs) - 1 else (x + xs[i + 1]) / 2
+        out.append((x, hi - lo))
+    return out
+
+
+# ================================================================ materiaalit
+GM_SAHA, GM_GL, GM_LIITOS, GM0, GM2 = 1.4, 1.2, 1.3, 1.0, 1.25
+KMOD = {("SC2", "keski"): 0.8, ("SC2", "lyhyt"): 0.9, ("SC3", "keski"): 0.65, ("SC3", "lyhyt"): 0.7}
+KDEF = {"SC2": 0.8, "SC3": 2.0}
+PSI0_S, PSI2_S, PSI0_W = 0.7, 0.2, 0.6
+C24 = dict(nimi="C24", fm=24, fc0=21, fc90=2.5, fv=4.0, E=11000, E05=7400, rho=350, gM=GM_SAHA, kh_ref=150, kh_exp=0.2,
+           kh_max=1.3)
+GL30 = dict(nimi="GL30c", fm=30, fc0=24.5, fc90=2.5, fv=3.5, E=13000, E05=10800, rho=390, gM=GM_GL, kh_ref=600,
+            kh_exp=0.1, kh_max=1.1)
+KCR = 0.67
+
+
+def kh(mat, h):
+    return min((mat["kh_ref"] / h) ** mat["kh_exp"], mat["kh_max"]) if h < mat["kh_ref"] else 1.0
+
+
+def fd(mat, key, sc="SC2", dur="keski"):
+    return KMOD[(sc, dur)] * mat[key] / mat["gM"]
+
+
+class Sec:  # noqa: E302
+    def __init__(self, nimi, b, h, mat, n=1, sc="SC2"):
+        self.nimi, self.b1, self.h, self.mat, self.n, self.sc = nimi, b, h, mat, n, sc
+        self.b = b * n
+        self.A = self.b * h
+        self.W = self.b * h ** 2 / 6
+        self.I = self.b * h ** 3 / 12
+        self.EI = mat["E"] * self.I
+        self.g = self.A * 1e-6 * 5.0       # kN/m, tilavuuspaino 5 kN/m³
+
+
+PALKKI = Sec("GL30c 90x225", 90, 225, GL30)          # valittu 24.11.2026 (luonnoksessa oli 2x48x198 C24)
+
+
+# ================================================================ laskentaraportti
+class Raportti:
+    def __init__(self):
+        self.rivit, self.tarkistukset = [], []
+
+    def __call__(self, s=""):
+        self.rivit.append(s)
+
+    def taulu(self, otsikot, rivit):
+        self(f"| {' | '.join(otsikot)} |")
+        self("|" + "---|" * len(otsikot))
+        for r in rivit:
+            self(f"| {' | '.join(str(c) for c in r)} |")
+        self()
+
+    def tarkista(self, tunnus, kohde, ed, rd, yks, huom=""):
+        ka = ed / rd if rd else float("inf")
+        self.tarkistukset.append(dict(tunnus=tunnus, kohde=kohde, ed=ed, rd=rd, yks=yks, ka=ka, huom=huom))
+        tila = "OK" if ka <= 1.0 else "**EI RIITÄ**"
+        self(f"- {kohde}: {fmt(ed)} / {fmt(rd)} {yks} = **{ka * 100:.0f} %** {tila}" + (f" ({huom})" if huom else ""))
+        return ka
+
+
+def fmt(v):
+    a = abs(v)
+    if a >= 100:
+        return f"{v:.0f}"
+    if a >= 10:
+        return f"{v:.1f}"
+    return f"{v:.2f}"
+
+
+# ================================================================ palkkiratkaisija (FEM, Euler-Bernoulli)
+def ratkaise(x0, x1, tuet, EI, P=(), q=()):
+    """Jatkuva palkki nivelellisillä tuilla. P = [(x, F)], q = [(a, b, w)], kuormat alaspäin positiivisia (N, N/mm).
+    Palauttaa x, M (kenttämomentti +), V, w (taipuma alas +), R {tuki: ylöspäin}."""
+    pts = set(np.round(np.linspace(x0, x1, max(2, int((x1 - x0) / 40) + 1)), 3))
+    pts |= {round(s, 3) for s in tuet} | {round(p[0], 3) for p in P}
+    for a, b, _ in q:
+        pts |= {round(max(a, x0), 3), round(min(b, x1), 3)}
+    xs = np.array(sorted(v for v in pts if x0 - 1e-6 <= v <= x1 + 1e-6))
+    n = len(xs)
+    K = np.zeros((2 * n, 2 * n))
+    F = np.zeros(2 * n)
+    for e in range(n - 1):
+        L = xs[e + 1] - xs[e]
+        k = EI / L ** 3 * np.array([[12, 6 * L, -12, 6 * L], [6 * L, 4 * L * L, -6 * L, 2 * L * L],
+                                    [-12, -6 * L, 12, -6 * L], [6 * L, 2 * L * L, -6 * L, 4 * L * L]])
+        idx = [2 * e, 2 * e + 1, 2 * e + 2, 2 * e + 3]
+        K[np.ix_(idx, idx)] += k
+        xm = (xs[e] + xs[e + 1]) / 2
+        w = sum(wi for a, b, wi in q if a <= xm <= b)
+        F[idx] += w * np.array([L / 2, L * L / 12, L / 2, -L * L / 12])
+    idx_of = {round(v, 3): i for i, v in enumerate(xs)}
+    for xp, Fp in P:
+        F[2 * idx_of[round(xp, 3)]] += Fp
+    fixed = [2 * idx_of[round(s, 3)] for s in tuet]
+    free = [i for i in range(2 * n) if i not in fixed]
+    u = np.zeros(2 * n)
+    u[free] = np.linalg.solve(K[np.ix_(free, free)], F[free])
+    R_up = (F - K @ u)[fixed]
+    R = {s: r for s, r in zip(tuet, R_up)}
+    # sisäiset voimat statiikasta
+    M = np.zeros(n)
+    VL, VR = np.zeros(n), np.zeros(n)
+    for i, x in enumerate(xs):
+        m = sum(r * (x - s) for s, r in R.items() if s < x) - sum(Fp * (x - xp) for xp, Fp in P if xp < x)
+        vl = sum(r for s, r in R.items() if s < x - 1e-6) - sum(Fp for xp, Fp in P if xp < x - 1e-6)
+        vr = sum(r for s, r in R.items() if s < x + 1e-6) - sum(Fp for xp, Fp in P if xp < x + 1e-6)
+        for a, b, w in q:
+            if x > a:
+                bb = min(b, x)
+                m -= w * ((x - a) ** 2 - (x - bb) ** 2) / 2
+                vl -= w * (bb - a)
+                vr -= w * (bb - a)
+        M[i], VL[i], VR[i] = m, vl, vr
+    V = np.maximum(np.abs(VL), np.abs(VR))
+    return dict(x=xs, M=M, V=V, w=u[0::2], R=R)
+
+
+def _testaa():
+    L, q, EI = 4000.0, 2.0, 1e12
+    r = ratkaise(0, L, [0, L], EI, q=[(0, L, q)])
+    assert abs(r["R"][0] - q * L / 2) < 1e-6 * q * L
+    assert abs(r["M"].max() - q * L * L / 8) < 1e-3 * q * L * L
+    assert abs(r["w"].max() - 5 * q * L ** 4 / (384 * EI)) < 1e-3 * r["w"].max()
+    r = ratkaise(0, L, [0, L / 2, L], EI, P=[(L / 4, 1000.0)])
+    assert abs(r["R"][0] - 1000 * 13 / 32) < 1e-3 * 1000
+
+
+_testaa()
+
+
+def segmentit(x0, x1, tuet):
+    rajat = [x0] + sorted(tuet) + [x1]
+    return [(a, b) for a, b in zip(rajat, rajat[1:]) if b - a > 1]
+
+
+def verho(x0, x1, tuet, EI, kuormat):
+    """kuormat(maski_fn) -> (P, q). Käydään läpi kaikki kenttäkuormitusyhdistelmät (2^segmentit).
+    Palauttaa verhokäyrän: Mmax, Mmin, Vmax, Rmax{}, Rmin{}, wmax (taulukko x:n mukaan)."""
+    segs = segmentit(x0, x1, tuet)
+    out = None
+    for mask in range(2 ** len(segs)):
+        def mukana(x, m=mask):
+            for i, (a, b) in enumerate(segs):
+                if a - 1e-6 <= x <= b + 1e-6:
+                    return bool(m >> i & 1)
+            return False
+        Pl, ql = kuormat(mukana)
+        r = ratkaise(x0, x1, tuet, EI, Pl, ql)
+        if out is None:
+            out = dict(x=r["x"], Mmax=r["M"].copy(), Mmin=r["M"].copy(), V=r["V"].copy(), w=r["w"].copy(),
+                       wmin=r["w"].copy(), Rmax=dict(r["R"]), Rmin=dict(r["R"]))
+        else:
+            out["Mmax"] = np.maximum(out["Mmax"], r["M"])
+            out["Mmin"] = np.minimum(out["Mmin"], r["M"])
+            out["V"] = np.maximum(out["V"], r["V"])
+            out["w"] = np.maximum(out["w"], r["w"])
+            out["wmin"] = np.minimum(out["wmin"], r["w"])
+            for s in tuet:
+                out["Rmax"][s] = max(out["Rmax"][s], r["R"][s])
+                out["Rmin"][s] = min(out["Rmin"][s], r["R"][s])
+    return out
+
+
+def wmax_valilla(res, a, b, key="w"):
+    m = (res["x"] >= a - 1e-6) & (res["x"] <= b + 1e-6)
+    return np.abs(res[key][m]).max() if m.any() else 0.0
+
+
+# ================================================================ kuormat
+def tuulen_nopeuspaine(z_m):
+    z0, zmin = {"0": (0.003, 1), "I": (0.01, 1), "II": (0.05, 2), "III": (0.3, 5), "IV": (1.0, 10)}[O("maasto")]
+    z = max(z_m, zmin)
+    kr = 0.19 * (z0 / 0.05) ** 0.07
+    cr = kr * math.log(z / z0)
+    vm = cr * O("vb0")
+    Iv = 1 / math.log(z / z0)
+    return (1 + 7 * Iv) * 0.5 * 1.25 * vm ** 2 / 1000, dict(z0=z0, kr=kr, cr=cr, vm=vm, Iv=Iv, z=z)
+
+
+class Kuormat:
+    def __init__(self, sk):
+        self.sk = sk
+        self.mu = 0.8                                         # 0..30 astetta
+        self.s = self.mu * sk                                 # vaakaprojektiota kohti
+        self.KFI = O("KFI")
+        self.gG, self.gQ = 1.15 * self.KFI, 1.5 * self.KFI    # STR-yhdistely 6.10b (FI)
+        self.gGmax = 1.35 * self.KFI
+        self.z = (K_RIDGE + 300) / 1000
+        self.qp, self.tuuli = tuulen_nopeuspaine(self.z)
+        self.g_h = O("g_katto") / COS                         # vaakaprojektiota kohti
+        self.gmin_h = O("g_katto_min") / COS
+        self.w_up = -O("cp_net") * self.qp                    # nosto, kN/m² (vaakaprojektio ~ normaali)
+        self.w_up_rays = -O("cp_net_rays") * self.qp
+        self.w_seina = O("cp_seina") * self.qp
+
+
+# ================================================================ mitoitus, yksi vaihtoehto
+def mitoita(ve, sk, rap=None, palkki_sec=None):
+    ve2 = ve == "VE2"
+    r = rap or Raportti()
+    k = Kuormat(sk)
+    tulos = {}
+
+    # ------------------------------------------------ 1 kuormat
+    r(f"# Statiikkalaskelma – kesäkeittiö {ve} (luonnos)")
+    r()
+    r(f"Laadittu {PVM} skriptillä `skriptit/statiikka.py`. Laskelma perustuu eurokoodeihin (SFS-EN 1990, "
+      "1991-1-1/-3/-4, 1995-1-1, 1993-1-1/-8, 1997-1) ja Suomen kansallisiin liitteisiin. **Lähtötiedoissa on "
+      "oletuksia** (ks. rakenneselostus), joten laskelma on luonnos, joka tarkistetaan ja hyväksytetään "
+      "pätevällä rakennesuunnittelijalla.")
+    r()
+    r(f"Vaihtoehto {ve}: " + ("lasitettu etusivu pilarilinjassa, etureunassa 4 pilaria (jako 1016)." if not ve2 else
+                              "lasiseinä välipalkin alla (y 1046), edessä avoin katos, etureunassa 3 pilaria "
+                              "(jako 1524). VE2A ja VE2B ovat rakenteellisesti samat."))
+    r()
+    r("## 1 Kuormat")
+    r()
+    r(f"- Seuraamusluokka CC1, K_FI = {k.KFI:.1f}. Murtorajatila: max(1,35·K_FI·G ; K_FI·(1,15·G + 1,5·Q)), "
+      f"nosto 0,9·G – 1,5·W. ψ0 lumi {PSI0_S}, ψ2 lumi {PSI2_S}, ψ0 tuuli {PSI0_W}.")
+    r(f"- Lumi: s_k = {sk:.2f} kN/m², μ1 = 0,8 (α = 22,5°), C_e = C_t = 1 → **s = {k.s:.2f} kN/m²** vaakaprojektiota "
+      "kohti. Lumen kinostuminen keittiökaton ja päärakennuksen katon liitoksessa jätetty huomiotta (tasoero "
+      "≈ 0,17 m, lappeet samansuuntaiset; lumi ei liu'u päärakennuksen katolta keittiökatolle).")
+    t = k.tuuli
+    r(f"- Tuuli: v_b = {O('vb0'):.0f} m/s, maastoluokka {O('maasto')} (z0 = {t['z0']} m), z = {t['z']:.2f} m → "
+      f"c_r = {t['cr']:.3f}, v_m = {t['vm']:.1f} m/s, I_v = {t['Iv']:.3f}, **q_p = {k.qp:.2f} kN/m²**.")
+    r(f"  - Katon nosto: c_p,net = {O('cp_net')} → {k.w_up:.2f} kN/m²; räystäsulokkeet c_p,net = "
+      f"{O('cp_net_rays')} → {k.w_up_rays:.2f} kN/m².")
+    r(f"  - Seinät (pilarit, karmit): c_pe + c_pi = {O('cp_seina')} → {k.w_seina:.2f} kN/m².")
+    r(f"- Katon omapaino {O('g_katto'):.2f} kN/m² lappeelle = {k.g_h:.3f} kN/m² vaakaprojektiolle; nostossa "
+      f"{O('g_katto_min'):.2f} kN/m². Palkkien ja pilarien omapaino lisätty erikseen (5 kN/m³).")
+    r(f"- Lattia: g = {O('g_lattia')} kN/m², q_k = {O('q_lattia')} kN/m², Q_k = {O('Q_lattia')} kN. "
+      "Raskaita varusteita (tulisija, pizzauuni) ei ole huomioitu – mitoitetaan erikseen, kun ne tiedetään.")
+    r("- Käyttöluokat: katto, pilarit ja palkit SC2 (katettu); lattiarunko ja kansi SC3 (kyllästetty). "
+      "Lumi keskipitkäaikainen, tuuli lyhytaikainen kuorma.")
+    r()
+
+    # ------------------------------------------------ 2 ruoteet
+    r("## 2 Ruoteet (vasaväli 900)")
+    r()
+    r("Ruodejako riippuu valokatteesta (valmistajan ohje). Ruode on jatkuva usean vasan yli; kuorma katon "
+      "normaalin suunnassa q = (γG·g·cosα + γQ·s·cos²α)·c. Taulukossa suurin sallittu ruodejako c, kun "
+      "M = 0,107·q·L² (jatkuva palkki) ja SC2:")
+    r()
+    rivit = []
+    for nimi, b, h in (("rima 25x50 pystyssä", 25, 50), ("lauta 22x100 lappeellaan", 100, 22),
+                       ("rima 32x50 pystyssä", 32, 50), ("48x48", 48, 48)):
+        s_ = Sec(nimi, b, h, C24)
+        fm = fd(C24, "fm") * kh(C24, h)
+        Mrd = fm * s_.W
+        q_per_c = (k.gG * O("g_katto") * COS + k.gQ * k.s * COS ** 2) / 1000      # N/mm per mm jakoa
+        cmax = Mrd / (0.107 * q_per_c * 900 ** 2)
+        rivit.append((nimi, f"{s_.W:.0f}", f"{fm:.1f}", f"{cmax:.0f}"))
+    r.taulu(["ruode", "W mm³", "f_m,d MPa", "suurin jako c mm"], rivit)
+    tulos["ruoteet"] = rivit
+
+    # ------------------------------------------------ 3 vasat
+    vasa = Sec("vasa 48x98", 48, 98, C24)
+    c = 900.0
+    r("## 3 Vasat 48x98 C24 k900")
+    r()
+    r(f"Vasa on jatkuva räystäältä harjalle: tuet reunapalkki y = {PF:.0f}, välipalkki y = {PU1:.0f}, "
+      f"harjapalkki y = {YC:.0f}; räystäsuloke {PF - EAVE_Y0:.0f} mm (vaakaprojektio). Lasketaan vaakaprojektiolla "
+      "(pystykuormien momentit samat); taipuma kohtisuoraan lapetta EI·cos²α.")
+    r()
+    x0v, x1v, tuet_v = EAVE_Y0, YC, [PF, PU1, YC]
+
+    def vasa_kuormat(gk, sk_, cc):
+        def f(mukana):
+            q = [(x0v, x1v, gk * cc / 1000)]
+            for a, b in segmentit(x0v, x1v, tuet_v):
+                if mukana((a + b) / 2):
+                    q.append((a, b, sk_ * cc / 1000))
+            return [], q
+        return f
+
+    EIv = vasa.EI * COS ** 2
+    uls = verho(x0v, x1v, tuet_v, vasa.EI, vasa_kuormat(k.gG * k.g_h, k.gQ * k.s, c))
+    uls135 = verho(x0v, x1v, tuet_v, vasa.EI, vasa_kuormat(k.gGmax * k.g_h, 0, c))
+    Md = max(np.abs(uls["Mmax"]).max(), np.abs(uls["Mmin"]).max(), np.abs(uls135["Mmin"]).max())
+    Vd = uls["V"].max()
+    fm = fd(C24, "fm") * kh(C24, vasa.h)
+    r(f"Kuorma: γG·g = {k.gG * k.g_h * c / 1000:.2f} kN/m, γQ·s = {k.gQ * k.s * c / 1000:.2f} kN/m "
+      "(kenttäkuormitus kaikilla yhdistelmillä).")
+    r()
+    tulos["vasa_M"] = r.tarkista("V1", "vasa, taivutus", Md / vasa.W, fm, "MPa",
+                                 f"M_Ed = {Md / 1e6:.2f} kNm")
+    tau = 1.5 * Vd / (KCR * vasa.A)
+    r.tarkista("V2", "vasa, leikkaus", tau, fd(C24, "fv"), "MPa", f"V_Ed = {Vd / 1000:.2f} kN")
+    # nosto
+    upl = ratkaise(x0v, x1v, tuet_v, vasa.EI, q=[(x0v, x1v, (0.9 * k.gmin_h) * c / 1000),
+                                                 (x0v, PF, -k.gQ * k.w_up_rays * c / 1000),
+                                                 (PF, x1v, -k.gQ * k.w_up * c / 1000)])
+    Mup = np.abs(upl["M"]).max()
+    r.tarkista("V3", "vasa, taivutus nostossa (tuuli, SC2 lyhyt)", Mup / vasa.W,
+               fd(C24, "fm", dur="lyhyt") * kh(C24, vasa.h), "MPa", f"M_Ed = {Mup / 1e6:.2f} kNm")
+    # taipuma
+    sG = ratkaise(x0v, x1v, tuet_v, EIv, q=[(x0v, x1v, k.g_h * c / 1000)])
+    sS = verho(x0v, x1v, tuet_v, EIv, vasa_kuormat(0, k.s, c))
+    for nimi, a, b, L in (("kenttä", PF, PU1, (PU1 - PF) / COS), ("räystäsuloke", x0v, PF, 2 * (PF - x0v) / COS)):
+        wG = wmax_valilla(sG, a, b)
+        wS = wmax_valilla(sS, a, b)
+        wfin = wG * (1 + KDEF["SC2"]) + wS * (1 + PSI2_S * KDEF["SC2"])
+        r.tarkista("V4", f"vasa, taipuma w_fin, {nimi}", wfin, L / 300, "mm", "raja L/300 (ulokkeella 2L/300)")
+    # tukireaktiot metriä kohti (palkkeja varten)
+    reak = {}
+    for nimi, gk, sk_ in (("G", k.g_h, 0), ("Gmin", k.gmin_h, 0)):
+        rr = ratkaise(x0v, x1v, tuet_v, vasa.EI, q=[(x0v, x1v, gk)])
+        reak[nimi] = rr["R"]
+    sv = verho(x0v, x1v, tuet_v, vasa.EI, vasa_kuormat(0, k.s, 1000))
+    reak["Smax"] = sv["Rmax"]
+    reak["Sfull"] = ratkaise(x0v, x1v, tuet_v, vasa.EI, q=[(x0v, x1v, k.s)])["R"]
+    rw = ratkaise(x0v, x1v, tuet_v, vasa.EI, q=[(x0v, PF, k.w_up_rays), (PF, x1v, k.w_up)])
+    reak["W"] = rw["R"]
+    reak = {nm: {s_: v / 1000 for s_, v in d.items()} for nm, d in reak.items()}   # 1 m kaista -> N/mm = kN/m
+    r()
+    r("Vasojen tukireaktiot metriä kohti (kN/m), joista palkkien pistekuormat = reaktio × vasan kuormitusleveys:")
+    r()
+    r.taulu(["tuki", "G", "S (max kenttäkuormitus)", "W nosto (ylös)"],
+            [(n, f"{reak['G'][s]:.2f}", f"{reak['Smax'][s]:.2f}", f"{reak['W'][s]:.2f}")
+             for n, s in (("reunapalkki", PF), ("välipalkki", PU1), ("harjapalkki (yksi lape)", YC))])
+    # vasan ja palkin liitos (nosto)
+    trib_max = max(t for _, t in rafter_trib())
+    F_anc = {nm: (k.gQ * reak["W"][s] - 0.9 * reak["Gmin"][s]) * trib_max / 1000 for nm, s in
+             (("reunapalkki", PF), ("välipalkki", PU1), ("harjapalkki", YC))}
+    tulos["F_vasa_ankkuri"] = F_anc
+    r()
+
+    # ------------------------------------------------ 4 väli- ja harjapalkit
+    trib = rafter_trib()
+    palkki = palkki_sec or PALKKI
+    r(f"## 4 Väli- ja harjapalkit {palkki.nimi}")
+    r()
+    x0p, x1p = WALL_J, RX1 - 48
+    tuet_p = [BRACKET_X, X_OUT]
+    r(f"Tuet: teräskannake hirsipäädyssä x = {BRACKET_X:.0f} ja päätypilari x = {X_OUT:.1f} (jänne "
+      f"{X_OUT - BRACKET_X:.0f}), uloke päätyräystääseen {x1p - X_OUT:.0f}. Kuormat vasoilta pistekuormina "
+      f"(x: kuormitusleveys): " + ", ".join(f"{x:.0f}: {t:.0f}" for x, t in trib) + ".")
+    r()
+
+    def palkki_kuormat(rG, rS, gamG, gamS, oma):
+        def f(mukana):
+            Pl = []
+            for x, tw in trib:
+                xx = min(max(x, x0p), x1p)
+                Pl.append((xx, (gamG * rG + (gamS * rS if mukana(xx) else 0)) * tw))
+            return Pl, [(x0p, x1p, gamG * oma)]
+        return f
+
+    taipumat = {}
+    for nimi, ys, kerr in (("välipalkki", PU1, 1), ("harjapalkki", YC, 2)):
+        rG, rS = reak["G"][ys] * kerr, reak["Smax"][ys] * kerr
+        e = verho(x0p, x1p, tuet_p, palkki.EI, palkki_kuormat(rG, rS, k.gG, k.gQ, palkki.g))
+        Md = max(e["Mmax"].max(), -e["Mmin"].min())
+        Vd = e["V"].max()
+        Rd_ = e["Rmax"]
+        fm = fd(palkki.mat, "fm") * kh(palkki.mat, palkki.h)
+        r(f"**{nimi.capitalize()}** (vasoilta {'molemmilta lappeilta' if kerr == 2 else 'yhdeltä lappeelta'}: "
+          f"g = {rG:.2f} kN/m, s = {rS:.2f} kN/m kuormitusleveydelle):")
+        r()
+        r.tarkista("P1", f"{nimi}, taivutus (yläreuna tuettu vasoilla k900, k_crit = 1)", Md / palkki.W, fm, "MPa",
+                   f"M_Ed = {Md / 1e6:.2f} kNm")
+        r.tarkista("P2", f"{nimi}, leikkaus", 1.5 * Vd / (KCR * palkki.A), fd(palkki.mat, "fv"), "MPa",
+                   f"V_Ed = {Vd / 1000:.2f} kN")
+        # nosto ja kiepahdus (alareuna puristettu)
+        rW = reak["W"][ys] * kerr
+        rGm = reak["Gmin"][ys] * kerr
+        up = ratkaise(x0p, x1p, tuet_p, palkki.EI,
+                      [(min(max(x, x0p), x1p), (0.9 * rGm - k.gQ * rW) * tw) for x, tw in trib],
+                      [(x0p, x1p, 0.9 * palkki.g)])
+        Mup = -up["M"].min()
+        lef = X_OUT - BRACKET_X
+        scrit = 0.78 * palkki.b1 ** 2 * palkki.mat["E05"] / (palkki.h * lef)
+        lrel = math.sqrt(palkki.mat["fm"] / scrit)
+        kcrit = 1 if lrel <= 0.75 else (1.56 - 0.75 * lrel if lrel <= 1.4 else 1 / lrel ** 2)
+        r.tarkista("P3", f"{nimi}, nosto, alareuna tukematon (λ_rel,m = {lrel:.2f}, k_crit = {kcrit:.2f})",
+                   Mup / palkki.W, kcrit * fd(palkki.mat, "fm", dur="lyhyt") * kh(palkki.mat, palkki.h), "MPa",
+                   f"M_Ed = {Mup / 1e6:.2f} kNm")
+        # puristus syitä vastaan pilarin päällä ja kannakkeen hyllyllä
+        Rp = Rd_[X_OUT]
+        r.tarkista("P4", f"{nimi}, tukipaine pilarin päällä (l_ef = 115+30)", Rp / (palkki.b * (115 + 30)),
+                   fd(palkki.mat, "fc90"), "MPa", f"R = {Rp / 1000:.1f} kN")
+        Rj = Rd_[BRACKET_X]
+        lhylly = max(100.0, Rj / (palkki.b * fd(palkki.mat, "fc90")) - 30)
+        r.tarkista("P5", f"{nimi}, tukipaine kannakkeen hyllyllä (hylly {lhylly:.0f} mm)",
+                   Rj / (palkki.b * (lhylly + 30)), fd(palkki.mat, "fc90"), "MPa", f"R = {Rj / 1000:.1f} kN")
+        # taipuma
+        sG = ratkaise(x0p, x1p, tuet_p, palkki.EI, [(min(max(x, x0p), x1p), reak["G"][ys] * kerr * tw)
+                                                    for x, tw in trib], [(x0p, x1p, palkki.g)])
+        sS = verho(x0p, x1p, tuet_p, palkki.EI, palkki_kuormat(0, rS, 0, 1, 0))
+        wG, wS = wmax_valilla(sG, BRACKET_X, X_OUT), wmax_valilla(sS, BRACKET_X, X_OUT)
+        wfin = wG * (1 + KDEF["SC2"]) + wS * (1 + PSI2_S * KDEF["SC2"])
+        r.tarkista("P6", f"{nimi}, taipuma w_fin", wfin, lef / 300, "mm",
+                   f"w_inst,G = {wG:.1f}, w_inst,S = {wS:.1f} mm, raja L/300")
+        taipumat[nimi] = dict(wG=wG, wS=wS, wfin=wfin, wliike=wfin - wG)
+        r()
+        tulos[nimi] = dict(R_J=Rj, R_pil=Rp, R_J_up=-up["R"][BRACKET_X], R_pil_up=-up["R"][X_OUT],
+                           G_J=sG["R"][BRACKET_X], G_pil=sG["R"][X_OUT])
+    # korjausvaihtoehdot
+    r("**Palkkivaihtoehdot** (sama laskenta, suurin käyttöaste väli-/harjapalkista; yläpinnan korko pysyy, "
+      "korkeampi palkki laskee alapintaa):")
+    r()
+    rivit = []
+    for nimi_v, sec in (("2x48x198 C24 (alkup. luonnos)", Sec("", 48, 198, C24, n=2)),
+                        ("2x48x223 C24", Sec("", 48, 223, C24, n=2)),
+                        ("3x48x198 C24", Sec("", 48, 198, C24, n=3)), ("GL30c 90x225 (valittu)", Sec("", 90, 225, GL30)),
+                        ("GL30c 115x225", Sec("", 115, 225, GL30))):
+        kam, kaw, wl = 0, 0, 0
+        for nimi, ys, kerr in (("välipalkki", PU1, 1), ("harjapalkki", YC, 2)):
+            rG, rS = reak["G"][ys] * kerr, reak["Smax"][ys] * kerr
+            e = verho(x0p, x1p, tuet_p, sec.EI, palkki_kuormat(rG, rS, k.gG, k.gQ, sec.g))
+            Md = max(e["Mmax"].max(), -e["Mmin"].min())
+            kam = max(kam, Md / sec.W / (fd(sec.mat, "fm") * kh(sec.mat, sec.h)))
+            sG = ratkaise(x0p, x1p, tuet_p, sec.EI, [(min(max(x, x0p), x1p), rG * tw) for x, tw in trib],
+                          [(x0p, x1p, sec.g)])
+            sS = verho(x0p, x1p, tuet_p, sec.EI, palkki_kuormat(0, rS, 0, 1, 0))
+            wG, wS = wmax_valilla(sG, BRACKET_X, X_OUT), wmax_valilla(sS, BRACKET_X, X_OUT)
+            wfin = wG * (1 + KDEF["SC2"]) + wS * (1 + PSI2_S * KDEF["SC2"])
+            kaw = max(kaw, wfin / ((X_OUT - BRACKET_X) / 300))
+            if nimi == "välipalkki":
+                wl = wfin - wG
+        rivit.append((nimi_v, f"{kam * 100:.0f} %", f"{kaw * 100:.0f} %", f"{wl:.0f}", f"{sec.h - 198:.0f}",
+                       "OK" if max(kam, kaw) <= 1 else "ei riitä"))
+    r.taulu(["palkki", "taivutus KA", "taipuma KA", "välipalkin liike w_fin–w_G mm", "alapinta alempana mm", "tila"], rivit)
+    tulos["palkkivaihtoehdot"] = rivit
+    if ve2:
+        w = taipumat["välipalkki"]
+        r(f"VE2: lasiseinä on välipalkin alla. Lasiseinän yläliitokseen tarvitaan liikevara, joka kattaa palkin "
+          f"taipuman lasiseinän asennuksen jälkeen: w_S + viruma ≈ {w['wfin'] - w['wG']:.0f} mm → **liikevara "
+          f"≥ {math.ceil((w['wfin'] - w['wG'] + 3) / 5) * 5:.0f} mm** (karmin yläpää liukuvaksi, tiivistys "
+          "joustavalla nauhalla). Ovikiskon on sallittava sama liike.")
+        r()
+    tulos["taipumat"] = taipumat
+
+    # ------------------------------------------------ 5 reunapalkit
+    r("## 5 Reunapalkit 48x123 C24")
+    r()
+    reuna = Sec("48x123", 48, 123, C24)
+    x0r, x1r = EDGE_X0, RX1 - 48
+    trib_r = [(min(x, x1r), t) for x, t in trib if x >= x0r]
+    PXF = PX if not ve2 else [X_IN, (X_IN + X_OUT) / 2, X_OUT]
+    r(f"Palkki on yhtenäinen x {x0r}…{x1r:.0f}, tuet pilareilla; alkupää (x {x0r}) ei ole pystysuunnassa tuettu "
+      "(nurkkalevy siirtää vain vaakavoimia). Vasa x = 5674 tukeutuu hirsien päihin.")
+    r()
+    reunat = {"takareuna": PX, "etureuna": PXF}
+    for nimi, tuet_r in reunat.items():
+        rG, rS = reak["G"][PF], reak["Smax"][PF]
+
+        def rk(mukana, gamG=k.gG, gamS=k.gQ, rG=rG, rS=rS):
+            return ([(x, (gamG * rG + (gamS * rS if mukana(x) else 0)) * tw) for x, tw in trib_r],
+                    [(x0r, x1r, gamG * reuna.g)])
+        e = verho(x0r, x1r, tuet_r, reuna.EI, rk)
+        Md = max(e["Mmax"].max(), -e["Mmin"].min())
+        Vd = e["V"].max()
+        jako = tuet_r[1] - tuet_r[0]
+        fm = fd(C24, "fm") * kh(C24, reuna.h)
+        r(f"**{nimi.capitalize()}**, pilarijako {jako:.0f}:")
+        r()
+        r.tarkista("R1", f"{nimi}palkki, taivutus", Md / reuna.W, fm, "MPa", f"M_Ed = {Md / 1e6:.2f} kNm")
+        r.tarkista("R2", f"{nimi}palkki, leikkaus", 1.5 * Vd / (KCR * reuna.A), fd(C24, "fv"), "MPa",
+                   f"V_Ed = {Vd / 1000:.2f} kN")
+        Rmax = max(e["Rmax"].values())
+        r.tarkista("R3", f"{nimi}palkki, tukipaine pilarin päällä", Rmax / (reuna.b * (115 + 30)), fd(C24, "fc90"),
+                   "MPa", f"R = {Rmax / 1000:.1f} kN")
+        sG = ratkaise(x0r, x1r, tuet_r, reuna.EI, [(x, rG * tw) for x, tw in trib_r], [(x0r, x1r, reuna.g)])
+        sS = verho(x0r, x1r, tuet_r, reuna.EI, lambda m, rS=rS: ([(x, rS * tw if m(x) else 0) for x, tw in trib_r],
+                                                                  []))
+        wG = max(wmax_valilla(sG, a, b) for a, b in zip(tuet_r, tuet_r[1:]))
+        wS = max(wmax_valilla(sS, a, b) for a, b in zip(tuet_r, tuet_r[1:]))
+        wfin = wG * (1 + KDEF["SC2"]) + wS * (1 + PSI2_S * KDEF["SC2"])
+        r.tarkista("R4", f"{nimi}palkki, taipuma w_fin", wfin, jako / 300, "mm", "raja L/300")
+        if nimi == "etureuna" and not ve2 or nimi == "takareuna":
+            r.tarkista("R5", f"{nimi}palkki, lumen taipuma lasituksen/oven yläpuolella", wS, min(jako / 500, 5.0),
+                       "mm", "raja min(L/500; 5 mm)")
+        wuk = wmax_valilla(sG, tuet_r[-1], x1r)
+        up = ratkaise(x0r, x1r, tuet_r, reuna.EI,
+                      [(x, (0.9 * reak["Gmin"][PF] - k.gQ * reak["W"][PF]) * tw) for x, tw in trib_r],
+                      [(x0r, x1r, 0.9 * reuna.g)])
+        tulos[nimi] = dict(R=e["Rmax"], R_up={s: -v for s, v in up["R"].items()}, G=sG["R"])
+        r()
+        _ = wuk
+
+    # ------------------------------------------------ 6 pilarit
+    r("## 6 Pilarit liimapuu GL30c 115x115")
+    r()
+    pil = Sec("115x115", 115, 115, GL30)
+    pb = O("pilari_ala")
+    r(f"Pilarit nivelelliset molemmista päistä, nurjahduspituus = pilarin pituus (alapää {pb:+.0f}, yläpää palkin "
+      "alapinta). Yläpää tuettu kattolevyn ja tuulisiteiden kautta. Tuuli pilariin lasituksen/seinän "
+      "kuormitusleveydeltä. Yhdistelyt: (a) 1,15G + 1,5S + 1,5·0,6W (keski­pitkä kmod 0,8 varmalla puolella), "
+      "(b) 1,15G + 1,5·0,7S + 1,5W (lyhyt, kmod 0,9).")
+    r()
+    lasi_paaty = [True, True, True, True] if not ve2 else [False, True, True, True]   # päädyn välit 0..3
+    pilarit = []
+    for x in PX:
+        pilarit.append((f"takareuna x {x:.0f}", x, PR, "takareuna", 1016.0))
+    for x in PXF:
+        if ve2:
+            leveys = 2.0 * P / O("cp_seina")      # avoin katos: tuuli vain pilariin, c_f ≈ 2,0
+        else:
+            leveys = (PXF[1] - PXF[0])
+        pilarit.append((f"etureuna x {x:.0f}", x, PF, "etureuna", leveys))
+    for i, y in enumerate(PY_END[1:-1], start=1):
+        lev = sum((PY_END[j + 1] - PY_END[j]) / 2 for j in (i - 1, i) if lasi_paaty[j])
+        lahde = "välipalkki" if y != YC else "harjapalkki"
+        pilarit.append((f"pääty y {y:.0f} ({lahde})", X_OUT, y, lahde, lev))
+    rivit = []
+    pil_max = {}
+    for nimi, x, y, lahde, lev in pilarit:
+        ylapaa = beam_top(y) - (123 if lahde in ("takareuna", "etureuna") else palkki.h)
+        L = ylapaa - pb
+        if lahde in ("takareuna", "etureuna"):
+            R = tulos[lahde]["R"][x]
+            Rup = tulos[lahde]["R_up"][x]
+            G = tulos[lahde]["G"][x]
+        else:
+            R = tulos[lahde]["R_pil"]
+            Rup = tulos[lahde]["R_pil_up"]
+            G = tulos[lahde]["G_pil"]
+        # kulmapilarit päädyssä: myös päätyseinän kuormitusleveys tuulelle
+        if x == X_OUT and lahde in ("takareuna", "etureuna"):
+            j = 0 if lahde == "etureuna" else 3
+            lev = max(lev, 0) + ((PY_END[1] - PY_END[0]) / 2 if lasi_paaty[j] else 0)
+        S_part = (R - k.gG * G) / k.gQ if R > k.gG * G else 0
+        Ng = G + pil.g * L / 1000
+        N_a = k.gG * Ng + k.gQ * S_part
+        N_b = k.gG * Ng + k.gQ * PSI0_S * S_part
+        qw = k.w_seina * lev / 1000                                   # N/mm
+        M_a = k.gQ * PSI0_W * qw * L ** 2 / 8
+        M_b = k.gQ * qw * L ** 2 / 8
+        i_ = pil.h / math.sqrt(12)
+        lam = L / i_
+        lrel = lam / math.pi * math.sqrt(GL30["fc0"] / GL30["E05"])
+        kk = 0.5 * (1 + 0.1 * (lrel - 0.3) + lrel ** 2)
+        kc = 1 / (kk + math.sqrt(kk ** 2 - lrel ** 2))
+        ua = N_a / (kc * fd(GL30, "fc0") * pil.A) + M_a / (fd(GL30, "fm") * kh(GL30, 115) * pil.W)
+        ub = N_b / (kc * fd(GL30, "fc0", dur="lyhyt") * pil.A) + M_b / (fd(GL30, "fm", dur="lyhyt") *
+                                                                          kh(GL30, 115) * pil.W)
+        ka = max(ua, ub)
+        rivit.append((nimi, f"{L:.0f}", f"{lrel:.2f}", f"{kc:.2f}", f"{N_a / 1000:.1f}", f"{lev:.0f}",
+                      f"{max(M_a, M_b) / 1e6:.2f}", f"{ka * 100:.0f} %", f"{Rup / 1000:.1f}"))
+        pil_max[nimi] = dict(N=N_a, Nup=Rup, x=x, y=y, L=L)
+        r.tarkistukset.append(dict(tunnus="C1", kohde=f"pilari {nimi}, puristus + taivutus", ed=ka, rd=1.0, yks="",
+                                   ka=ka, huom=""))
+    r.taulu(["pilari", "L mm", "λ_rel", "k_c", "N_Ed kN (a)", "tuulen lev. mm", "M_Ed kNm", "käyttöaste",
+             "nosto N_Ed kN"], rivit)
+    tulos["pilarit"] = pil_max
+    kamax = max(t["ka"] for t in r.tarkistukset if t["tunnus"] == "C1")
+    r(f"Suurin käyttöaste {kamax * 100:.0f} %. Nostovoima pilarin yläpäässä (0,9G – 1,5W), ilman "
+      "jäykistyksen lisävoimia; ks. kohta 8.")
+    r()
+
+    # ------------------------------------------------ 7 lasiseinän karmit (VE2)
+    if ve2:
+        r("## 6b Lasiseinän karmitolpat 90x90 GL30c (VE2)")
+        r()
+        mod = (X_OUT - P / 2 - WALL_J - 3 * 90) / 3
+        L = (beam_top(PU1) - palkki.h) - 28
+        kar = Sec("90x90", 90, 90, GL30)
+        qw = k.w_seina * (mod + 90) / 1000
+        M = k.gQ * qw * L ** 2 / 8
+        r(f"Kantamaton karmitolppa, jänne lattiasta välipalkin alapintaan L = {L:.0f}, kuormitusleveys "
+          f"{mod + 90:.0f} mm.")
+        r()
+        r.tarkista("L1", "karmitolppa, taivutus tuulesta", M / kar.W, fd(GL30, "fm", dur="lyhyt") * kh(GL30, 90),
+                   "MPa", f"M_Ed = {M / 1e6:.2f} kNm")
+        w = 5 * qw * L ** 4 / (384 * kar.EI)
+        r.tarkista("L2", "karmitolppa, taipuma tuulesta", w, L / 300, "mm", "raja L/300, lasivalmistajan raja "
+                   "tarkistetaan")
+        r()
+
+    # ------------------------------------------------ 8 jäykistys
+    r("## 7 Jäykistys")
+    r()
+    h_seina = beam_top(PF) - 123 - pb
+    Ly = 4.0 + 0.5                                                  # keittiön pituus + päätyräystäs, m
+    Hkatto = (beam_top(YC) + ROOF_BUILD - (beam_top(PF) - 123)) / 1000
+    A_etu = Ly * (h_seina / 1000 / 2 + Hkatto)                      # yläpään osuus seinästä + katto
+    F_y = 0.85 * (0.8 + 0.5) * k.qp * A_etu                         # kN, ominais
+    leveys_paaty = (FACE_E - FACE_B) / 1000
+    A_paaty = leveys_paaty * (h_seina / 1000 / 2) + 0.5 * leveys_paaty * Hkatto
+    F_x = 0.85 * (0.8 + 0.5) * k.qp * A_paaty
+    r("Tuulikuorma katon tasoon (seinien yläpään osuus + katon pystyprojektio), c_f ≈ 0,85·(0,8 + 0,5):")
+    r()
+    r(f"- Tuuli etusivulle (y-suunta): A = {A_etu:.1f} m² → F_y,k = {F_y:.1f} kN. Kattolevy (tuulisiteet) "
+      "jakaa puolet hirsipäätyyn J (1. vasan välikappaleet ja kannakkeet) ja puolet päädyn vetotangoille.")
+    r(f"- Tuuli päätyyn (x-suunta): A = {A_paaty:.1f} m² → F_x,k = {F_x:.1f} kN. Siirtyy palkkien kautta "
+      "hirsipäätyyn J (kannakkeet veto/puristus) ja takaseinän levyjäykistykseen.")
+    r()
+    # tuulisiteet
+    H_d = k.gQ * F_y / 2 * 1000                                     # N, päädyn osuus = kattolevyn tukireaktio
+    pituus_x = (BR_X1 - BR_X0) / 2
+    leveys_y = (YC - PF) / COS
+    sin_t = leveys_y / math.hypot(pituus_x, leveys_y)
+    F_side = H_d / 2 / sin_t                                        # kaksi lapetta
+    A_net = 2 * (40 - 3 * 5)
+    NRd_vanne = min(80 * 250 / GM0, 0.9 * A_net * 360 / GM2)
+    r(f"Tuulisiteet 40x2 (S250GD, reikärivi 3 x ø5): kattolevyn tukireaktio päädyssä H_Ed = {H_d / 1000:.1f} kN, "
+      f"jakautuu kahdelle lappeelle; sidekentän diagonaalin kulma sin θ = {sin_t:.2f}.")
+    r()
+    r.tarkista("J1", "tuulisiteen veto", F_side / 1000, NRd_vanne / 1000, "kN")
+    Fn = 0.9 * 1150 / GM_LIITOS                                      # ankkurinaula 4,0x40, ks. kohta 8
+    n_naula = math.ceil(F_side / Fn)
+    r(f"  - Siteen pään kiinnitys: {n_naula} ankkurinaulaa 4,0x40 (F_v,Rd = {Fn / 1000:.2f} kN/naula), vähintään 4.")
+    r()
+    # vetotangot päädyssä
+    nb = 2
+    H_b = H_d / nb
+    rod = []
+    for i, j in ((0, 1), (3, 4)):
+        b = PY_END[j] - PY_END[i] - P
+        hh = min(beam_top(PY_END[i]), beam_top(PY_END[j])) - palkki.h - pb
+        Fr = H_b * math.hypot(b, hh) / b
+        Vp = H_b * hh / b
+        rod.append((Fr, Vp, b, hh))
+    Fr, Vp, b, hh = max(rod)
+    FtRd = 0.9 * 400 * 84.3 / GM2
+    r(f"Päädyn vetotangot ø12 (M12, lujuus 4.6, A_s = 84,3 mm²) kahdessa uloimmassa välissä: H = {H_b / 1000:.1f} kN "
+      f"per väli, väli {b:.0f} x {hh:.0f} mm.")
+    r()
+    r.tarkista("J2", "vetotangon veto", Fr / 1000, FtRd / 1000, "kN")
+    r(f"  - Vetotangon pystykomponentti pilarin alapäähän: nosto/puristus ±{Vp / 1000:.1f} kN (lisätään "
+      "pilarin ankkurointiin ja perustukseen).")
+    tulos["Vp_tanko"] = Vp
+    r()
+    # takaseinä levyjäykistys
+    Lw = (X_OUT - WALL_J - P / 2) / 1000
+    F_w = k.gQ * F_x                                                  # koko x-kuorma takaseinälle (varmalla puolella)
+    naula_seina = 0.9 * 0.70 / GM_LIITOS                              # kN, 2,8x50 kuumasinkitty, vaneri 12
+    s_n = 100
+    FvRd = naula_seina * Lw * 1000 / s_n
+    r(f"Takaseinä (rankarunko 48x98 k600 + havuvaneri 12 mm), pituus {Lw:.2f} m, naulaus 2,8x50 k{s_n} "
+      f"levyn reunoilla (F_f,Rd ≈ {naula_seina:.2f} kN/naula, EN 1995-1-1 9.2.4.2 menetelmä A):")
+    r()
+    r.tarkista("J3", "takaseinän levyjäykistys", F_w, FvRd, "kN", "koko x-suuntainen tuuli takaseinälle")
+    T_hold = F_w * h_seina / 1000 / Lw
+    r(f"  - Seinän päätytolpan ankkurointi (nosto): {T_hold:.1f} kN.")
+    # kannakkeiden aksiaalivoima
+    N_kann = k.gQ * F_x / 2 / 3
+    tulos["N_kannake"] = N_kann
+    r(f"- Hirsipäädyn kannakkeet: x-suuntainen tuuli (puolet kattotasoon, jaettuna 3 kannakkeelle) N_Ed = "
+      f"±{N_kann:.1f} kN / kannake; y-suuntainen tuuli 1. vasan välikappaleille ja kannakkeille yhteensä "
+      f"{k.gQ * F_y / 2:.1f} kN.")
+    r()
+
+    # ------------------------------------------------ 9 liitokset
+    r("## 8 Liitokset")
+    r()
+    # K1 kannake hirsipäätyyn, pultit M16 8.8 hirren läpi
+    d = 16
+    rhok = O("hirsi_rhok")
+    t1 = O("t_hirsi")
+    fh0 = 0.082 * (1 - 0.01 * d) * rhok
+    k90 = 1.35 + 0.015 * d
+    fh90 = fh0 / k90
+    My = 0.3 * 800 * d ** 2.6
+    FvRk = min(fh90 * t1 * d * (math.sqrt(2 + 4 * My / (fh90 * d * t1 ** 2)) - 1),
+               2.3 * math.sqrt(My * fh90 * d), fh90 * t1 * d)
+    FvRd = KMOD[("SC2", "keski")] * FvRk / GM_LIITOS
+    RJ = max(tulos["välipalkki"]["R_J"], tulos["harjapalkki"]["R_J"])
+    nb = max(2, math.ceil(RJ / FvRd))
+    r(f"**K1 Väli- ja harjapalkin teräskannake hirsipäätyyn J.** Läpipultit M16 8.8 aluslevyin, paksu teräslevy "
+      f"(t ≥ 8 mm) yksileikkeisenä, kuorma kohtisuoraan hirren syitä vastaan: f_h,90,k = {fh90:.1f} MPa "
+      f"(ρ_k = {rhok}, hirsi t = {t1} mm), M_y,Rk = {My / 1000:.0f} Nm → F_v,Rk = {FvRk / 1000:.1f} kN, "
+      f"F_v,Rd = {FvRd / 1000:.1f} kN/pultti.")
+    r()
+    r.tarkista("K1", f"kannake, pystykuorma, {nb} pulttia", RJ / 1000, nb * FvRd / 1000, "kN",
+               ("välipalkki" if tulos["välipalkki"]["R_J"] >= tulos["harjapalkki"]["R_J"] else "harjapalkki")
+               + " mitoittaa")
+    r(f"  - Lisäksi aksiaalivoima ±{N_kann:.1f} kN (pultit vedossa aluslevyjen kautta, puristus hyllyn "
+      "kautta) ja nosto " + f"{max(tulos['välipalkki']['R_J_up'], tulos['harjapalkki']['R_J_up']) / 1000:.1f} kN. "
+      "Pultit eri hirsikerroksiin, reunaetäisyys hirren yläpinnasta ≥ 4d = 64 mm, väli ≥ 4d. "
+      "**Edellyttää, että kannakkeen kohdalla on hirttä** (ei kevytrakenteista päätykolmiota) – tarkistetaan.")
+    tulos["K1_pultit"] = nb
+    r()
+    # ankkurinaulat
+    Fnail = 0.9 * 1150 / GM_LIITOS
+    r(f"**Ankkurinaula 4,0x40** teräslevyn läpi (ohut levy): F_v,Rk ≈ min(0,4·f_h·t·d; 1,15·√(2·M_y·f_h·d)) "
+      f"≈ 1,15 kN → F_v,Rd = {Fnail / 1000:.2f} kN (tuuli, kmod 0,9). Valmistajan ilmoittamia arvoja voi käyttää.")
+    r()
+    r("**K2 Vasa – palkki (kattotuoliankkuri jokaisessa risteyksessä).** Mitoittava nostovoima (0,9G – 1,5W) "
+      "suurimmalla kuormitusleveydellä:")
+    r()
+    rivit = []
+    for nm, F in F_anc.items():
+        rivit.append((nm, f"{F:.2f}", max(2, math.ceil(F * 1000 / Fnail))))
+    r.taulu(["tuki", "nosto F_Ed kN", "ankkurinauloja vähintään (yhteensä vasaan + palkkiin / 2)"], rivit)
+    # K3 palkki-pilari
+    rivit = []
+    for nimi, p in pil_max.items():
+        Nup = p["Nup"]
+        if abs(p["y"] - PY_END[0]) < 1 or abs(p["y"] - PY_END[-1]) < 1 or abs(p["y"] - PU1) < 1 or \
+                abs(p["y"] - PU2) < 1:
+            if abs(p["x"] - X_OUT) < 1:
+                Nup += tulos["Vp_tanko"]
+        rivit.append((nimi, f"{p['N'] / 1000:.1f}", f"{Nup / 1000:.1f}"))
+        p["Nup_tot"] = Nup
+    r("**K3 Palkki – pilari ja K4 pilari – antura.** Palkin pää pilarin päällä, sivulevyt tai pilarihattu "
+      "naulattuna/pultattuna, pilarikenkä (esim. säädettävä, kuumasinkitty) ankkuroitu anturaan "
+      "kemiallisella ankkurilla M12. Mitoittavat voimat:")
+    r()
+    r.taulu(["pilari", "puristus N_Ed kN", "nosto N_Ed kN (sis. vetotangot)"], rivit)
+    r("Vaakavoima pilarin alapäässä ≤ puolet tuulikuormasta pilarille; pilarikengän leikkauskestävyys ≥ 2 kN.")
+    r()
+    # K5 laatan reunaan
+    r("**K5 Lattian pituuspalkit laatan reunaan**: kulmateräs ja betoniruuvit; mitoittava pystyreaktio kohdassa 9.")
+    r()
+
+    # ------------------------------------------------ 10 lattia
+    r("## 9 Lattia")
+    r()
+    LY = long_y(ve2)
+    kansi = Sec("kansilauta 28x120", 120, 28, C24, sc="SC3")
+    fmk = fd(C24, "fm", "SC3") * kh(C24, 28)
+    def kansi_M(cc):
+        tk = [i * cc for i in range(5)]
+        best = 0
+        for a in np.linspace(0.3, 0.5, 5):
+            rr = ratkaise(0, tk[-1], tk, kansi.EI, P=[(round(a * cc, 3), k.gQ * O("Q_lattia") * 1000)],
+                          q=[(0, tk[-1], k.gG * kansi.g)])
+            best = max(best, rr["M"].max())
+        return best
+    r(f"Kansilauta jatkuvana poikkipalkkien yli, pistekuorma Q_k = {O('Q_lattia')} kN (50x50) yhdelle laudalle "
+      "(SC3, keskipitkä, k_sys = 1). Hyötykuorman tasainen osa ei mitoita.")
+    r()
+    Mk = kansi_M(CROSS_CC)
+    r.tarkista("L3", f"kansilauta 28x120, poikkipalkit k{CROSS_CC} (valittu, poikkeama – ks. selostus)", Mk / kansi.W, fmk, "MPa",
+               f"M_Ed = {Mk / 1e6:.3f} kNm")
+    r()
+    rivit = []
+    for b_, t_, cc in ((120, 28, 500), (120, 28, 400), (120, 28, 350), (145, 28, 400), (145, 28, 500),
+                       (120, 34, 500)):
+        kansi = Sec("", b_, t_, C24, sc="SC3")
+        ka = kansi_M(cc) / kansi.W / (fd(C24, "fm", "SC3") * kh(C24, t_))
+        rivit.append((f"{t_}x{b_}", f"k{cc}", f"{ka * 100:.0f} %", "OK" if ka <= 1 else "ei riitä",
+                      "lattia +6 mm" if t_ != 28 else ""))
+    r("Vaihtoehdot:")
+    r()
+    r.taulu(["kansilauta", "poikkipalkit", "käyttöaste", "tila", "huom."], rivit)
+    tulos["kansivaihtoehdot"] = rivit
+    # poikkipalkit
+    vali = max(b - a for a, b in zip(LY, LY[1:]))
+    L = vali - 96
+    poikki = Sec("48x123", 48, 123, C24, sc="SC3")
+    q = k.gQ * O("q_lattia") * CROSS_CC / 1000 + k.gG * O("g_lattia") * CROSS_CC / 1000
+    M_q = q * L ** 2 / 8
+    M_Q = k.gQ * O("Q_lattia") * 1000 * L / 4 + k.gG * O("g_lattia") * CROSS_CC / 1000 * L ** 2 / 8
+    Md = max(M_q, M_Q)
+    r(f"Poikkipalkit 48x123 kyll. k{CROSS_CC}, jänne {L:.0f} (pituuspalkkien suurin väli {vali:.0f}):")
+    r()
+    r.tarkista("L5", "poikkipalkki, taivutus", Md / poikki.W, fd(C24, "fm", "SC3") * kh(C24, 123), "MPa",
+               f"M_Ed = {Md / 1e6:.2f} kNm (q tai Q)")
+    w = 5 * (O("q_lattia") + O("g_lattia")) * CROSS_CC / 1000 * L ** 4 / (384 * poikki.EI)
+    r.tarkista("L6", "poikkipalkki, taipuma (ominais, välitön)", w, L / 400, "mm", "raja L/400")
+    r()
+    # pituuspalkit
+    pit = Sec("2x48x123", 48, 123, C24, n=2, sc="SC3")
+    tribs = []
+    for i, y in enumerate(LY):
+        lo = FY0 if i == 0 else (LY[i - 1] + y) / 2
+        hi = FY1 if i == len(LY) - 1 else (y + LY[i + 1]) / 2
+        tribs.append(hi - lo)
+    tw = max(tribs[1:])
+    r(f"Pituuspalkit 2x48x123 kyll., suurin kuormitusleveys {tw:.0f} mm. Tukilinjat: terassin kohdalla laatan pääty "
+      f"x {SLAB_X1} + anturat x {', '.join(f'{v:.0f}' for v in PX[1:])}; sen takana seinälinja J x {WALL_J} + "
+      f"anturat x {X_IN:.0f}, {', '.join(f'{v:.0f}' for v in PX[1:])}.")
+    r()
+    Rmax_lattia, Rmax_laatta, Mmax, wmax = 0, 0, 0, 0
+    for tuet_l in ([SLAB_X1] + PX[1:], [WALL_J, X_IN] + PX[1:]):
+        x0l, x1l = tuet_l[0], KX1
+
+        def lk(m, tw=tw, x0l=x0l, x1l=x1l, tuet_l=tuet_l):
+            q = [(x0l, x1l, k.gG * O("g_lattia") * tw / 1000)]
+            for a, b in segmentit(x0l, x1l, tuet_l):
+                if m((a + b) / 2):
+                    q.append((a, b, k.gQ * O("q_lattia") * tw / 1000))
+            return [], q
+        e = verho(x0l, x1l, tuet_l, pit.EI, lk)
+        Mmax = max(Mmax, e["Mmax"].max(), -e["Mmin"].min())
+        Rmax_lattia = max(Rmax_lattia, max(v for s, v in e["Rmax"].items() if s != x0l))
+        Rmax_laatta = max(Rmax_laatta, e["Rmax"][x0l])
+        sk_ = ratkaise(x0l, x1l, tuet_l, pit.EI, q=[(x0l, x1l, (O("g_lattia") + O("q_lattia")) * tw / 1000)])
+        wmax = max(wmax, max(wmax_valilla(sk_, a, b) for a, b in zip(tuet_l, tuet_l[1:])))
+    r.tarkista("L7", "pituuspalkki, taivutus", Mmax / pit.W, fd(C24, "fm", "SC3") * kh(C24, 123), "MPa",
+               f"M_Ed = {Mmax / 1e6:.2f} kNm")
+    r.tarkista("L8", "pituuspalkki, taipuma (ominais, välitön)", wmax, 1073 / 400, "mm", "raja L/400")
+    r(f"- Pituuspalkin tukireaktio: välianturat {Rmax_lattia / 1000:.1f} kN, laatan reunaan (K5) "
+      f"{Rmax_laatta / 1000:.1f} kN.")
+    tulos["R_lattia"] = Rmax_lattia
+    r()
+
+    # ------------------------------------------------ 11 perustukset
+    r("## 10 Perustukset")
+    r()
+    D = O("D_routa")
+    sRd = O("sigma_Rd")
+    gm = O("gamma_maa")
+    r(f"Oletus: routiva maa, anturan alapinta routimattomassa syvyydessä D = {D} m maanpinnasta (ei "
+      f"routaeristystä), maapohjan kantokestävyys σ_Rd = {sRd:.0f} kPa. Valuputki ø250 + anturalaatta "
+      "(t = 250). Putken ympärille routimaton täyttö (sora/murske) ja kaksinkertainen muovikalvo tai "
+      "liukuputki routanousun tartunnan katkaisemiseksi.")
+    r()
+    for nimi, B, N, Nup in (("pilarin antura", O("B_antura_pilari") / 1000,
+                             max(p["N"] for p in pil_max.values()), max(p["Nup_tot"] for p in pil_max.values())),
+                            ("lattian pilarianturat", O("B_antura_lattia") / 1000, Rmax_lattia, 0.0)):
+        W_ant = B * B * 0.25 * 24 + math.pi / 4 * 0.25 ** 2 * (D - 0.25) * 24
+        W_maa = (B * B - math.pi / 4 * 0.25 ** 2) * (D - 0.25) * gm
+        Nd = N / 1000 + k.gG * W_ant
+        r(f"**{nimi.capitalize()} {B * 1000:.0f} x {B * 1000:.0f}** (oma paino {W_ant:.1f} kN, maa anturan päällä "
+          f"{W_maa:.1f} kN):")
+        r()
+        r.tarkista("F1", f"{nimi}, pohjapaine", Nd / (B * B), sRd, "kPa", f"N_Ed = {Nd:.1f} kN")
+        if Nup > 0:
+            r.tarkista("F2", f"{nimi}, nosto (0,9·(antura + maa))", Nup / 1000, 0.9 * (W_ant + W_maa), "kN",
+                       "nosto sis. vetotankojen pystykomponentin")
+        r()
+    r("Ilman anturalaattaa ø250-putken pohjapaine ylittäisi σ_Rd:n lattian kuormillakin – anturalaatta tarvitaan. "
+      "Routaeristetty matala perustus (RIL 261-2013) tai ruuviperustus ovat vaihtoehtoja; ruuvipaalun "
+      "puristus-, veto- ja routanousukestävyys osoitetaan valmistajan mitoituksella yllä olevilla voimilla.")
+    r()
+
+    # ------------------------------------------------ yhteenveto
+    r("## 11 Yhteenveto")
+    r()
+    r.taulu(["tunnus", "kohde", "käyttöaste", "tila"],
+            [(t["tunnus"], t["kohde"], f"{t['ka'] * 100:.0f} %",
+              "OK" if t["ka"] <= 1 else ("poikkeama" if t["tunnus"] == "L3" else "**EI RIITÄ**"))
+             for t in r.tarkistukset])
+    return r, tulos
+
+
+# ================================================================ rakenneselostus
+def selostus(tulokset, herkkyys):
+    s = Raportti()
+    s("# Rakenneselostus – kesäkeittiö saunan päätyyn (luonnos)")
+    s()
+    s(f"Päivitetty {PVM}. Laskelmat: `statiikkalaskelma_VE1.md`, `statiikkalaskelma_VE2.md` (skripti "
+      "`skriptit/statiikka.py`). Piirustukset: `kesakeittio_VE1/`, `kesakeittio_VE2/`. "
+      "**Luonnos – lähtötiedoissa oletuksia; pätevä rakennesuunnittelija tarkistaa ja allekirjoittaa.**")
+    s()
+    s("## 1 Kohde ja rakennejärjestelmä")
+    s()
+    s("Avoin/lasitettu puurunkoinen kesäkeittiö (4,0 x 5,6 m) olemassa olevan hirsisaunan (v. 1990) päädyn J "
+      "jatkeena, lämmittämätön. Harjakatto 22,5° nykyisen harjan linjassa, valokate.")
+    s()
+    s("- **Pystykuormat**: valokate → ruoteet → vasat 48x98 k900 → väli- ja harjapalkit liimapuu GL30c 90x225 (jänne 3,94 m, "
+      "tuet hirsipääty J teräskannakkein ja päätypilari) sekä reunapalkit 48x123 (pilareilla) → pilarit GL30c "
+      "115x115 → pilarikengät → valuputki + anturalaatta.")
+    s("- **Jäykistys**: kattotason X-tuulisiteet 40x2 molemmissa lappeissa (levyrakenne) tukeutuvat hirsipäätyyn J "
+      "(kannakkeet, 1. vasan välikappaleet, nurkkalevy) ja päädyssä vetotankoihin ø12 kahdessa uloimmassa "
+      "pilarivälissä. Pituussuunnassa lisäksi takaseinän vanerijäykistys. Pilarit nivelellisiä.")
+    s("- **Lattia**: kansilauta 28x120 → poikkipalkit 48x123 k500 → pituuspalkit 2x48x123 → laatan reuna ja "
+      "pilarianturat; runko kyllästetty, tuulettuva.")
+    s()
+    s("## 2 Suunnitteluperusteet")
+    s()
+    s("- Eurokoodit SFS-EN 1990, 1991-1-1, 1991-1-3, 1991-1-4, 1995-1-1, 1993-1-1/1-8, 1997-1 ja Suomen "
+      "kansalliset liitteet. Seuraamusluokka CC1, suunnittelukäyttöikä 50 v.")
+    s("- Käyttöluokat: katto- ja runkorakenteet SC2 (katettu, ulkoilma), lattiarunko ja kansi SC3. "
+      "Lattiarunko ja kansi painekyllästettyä (runko maan läheisyydessä luokka A).")
+    s("- Materiaalit: sahatavara C24 (lujuuslajiteltu, CE), liimapuu GL30c, teräsosat kuumasinkittyjä, "
+      "pultit 8.8 HDG, betoni C25/30 XC2/XF1.")
+    s()
+    s("## 3 Lähtötiedot ja oletukset")
+    s()
+    s("Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataan mitatuilla/kunnan "
+      "arvoilla ja skripti ajetaan uudelleen.")
+    s()
+    s.taulu(["suure", "arvo", "peruste / tila"],
+            [(v[2], f"{v[0]} {v[1]}".strip(), v[3]) for v in OLETUKSET.values()])
+    s(f"**Lumikuorman herkkyys**: suurin käyttöaste katon palkeista, vasoista ja pilareista, kun väli- ja "
+      f"harjapalkit ovat {PALKKI.nimi} ja muut oletukset pysyvät:")
+    s()
+    rivit = []
+    for sk, ka in herkkyys:
+        rivit.append((f"{sk:.2f}",) + tuple(f"{ka[x] * 100:.0f} %" for x in ("VE1", "VE2")))
+    s.taulu(["s_k kN/m²", "VE1 suurin KA", "VE2 suurin KA"], rivit)
+    s("## 4 Mitoituksen tulokset")
+    s()
+    kaikki = {}
+    for ve, (rap, _) in tulokset.items():
+        for t in rap.tarkistukset:
+            kaikki.setdefault(t["kohde"], {})[ve] = t["ka"]
+    rivit = []
+    for kohde, d in kaikki.items():
+        v1 = d.get("VE1")
+        v2 = d.get("VE2")
+        huono = any(v is not None and v > 1 for v in (v1, v2))
+        rivit.append((kohde, "–" if v1 is None else f"{v1 * 100:.0f} %", "–" if v2 is None else f"{v2 * 100:.0f} %",
+                      ("poikkeama, ks. 5" if "kansilauta" in kohde else "**EI RIITÄ**") if huono else "OK"))
+    s.taulu(["kohde", "VE1", "VE2", "tila"], rivit)
+    s("## 5 Havainnot ja muutokset luonnokseen")
+    s()
+    r1 = tulokset["VE1"][1]
+    pv = r1["palkkivaihtoehdot"]
+    s("- **Väli- ja harjapalkit muutettu: 2x48x198 C24 → liimapuu GL30c 90x225** (24.11.2026). Alkuperäinen "
+      "pari ei riittänyt oletetulla lumikuormalla (taivutus ja taipuma; vasat ovat jatkuvia, joten välipalkki "
+      "saa n. 1,25-kertaisen kuorman). Vertailu (VE1/VE2 samat):")
+    s()
+    s.taulu(["palkki", "taivutus KA", "taipuma KA", "välipalkin liike mm", "alapinta alempana mm", "tila"], pv)
+    s("  Yläpinnan korko pysyy, alapinta laskee 27 mm: välipalkin alapinta +2.342, VE2 liukuoven aukko n. 2240. "
+      "Palkki 90 leveä pilarin 115 päällä – pilarihattu/sivulevyt mitoitetaan 90-leveälle palkille.")
+    kv = tulokset["VE1"][1]["kansivaihtoehdot"]
+    s(f"- **Kansilauta 28x120, poikkipalkit k{CROSS_CC} – tilaajan valinta 24.11.2026, poikkeama.** Pistekuorma "
+      "Q_k = 2,0 kN yhdelle laudalle ei täyty (yksi lauta, "
+      "SC3). Vaihtoehdot: " + "; ".join(f"{a} {b} {c}" + (f" ({e})" if e else "") for a, b, c, d, e in kv
+                                        if d == "OK") + ". Jako k500 vastaa terasseilla yleistä käytäntöä (k500–600), ja tasaisen hyötykuorman "
+      "osalta lattia riittää; paikallinen pistekuorma voi taivuttaa yksittäistä lautaa. Rakennesuunnittelija "
+      "hyväksyy poikkeaman tai osoittaa sen kuorman jakautumisella; muussa tapauksessa jako k350.")
+    s(f"- Väli- ja harjapalkkien kannakkeisiin hirsipäätyyn tarvitaan vähintään {r1['K1_pultit']} läpipulttia M16 "
+      "8.8 / kannake (oletettu hirren paksuus 130 mm). Hirsipäädyn rakenne kannakkeiden kohdalla on varmistettava.")
+    w = tulokset["VE2"][1]["taipumat"]["välipalkki"]
+    s(f"- VE2: välipalkin taipuma lasiseinän asennuksen jälkeen ≈ {w['wfin'] - w['wG']:.0f} mm → lasiseinän ja "
+      f"liukuoven yläliitokseen liikevara ≥ {math.ceil((w['wfin'] - w['wG'] + 3) / 5) * 5:.0f} mm.")
+    s("- Katossa mitoittaa vasan räystäsulokkeen taipuma; se riittää s_k ≤ 3,0 kN/m² asti. "
+      "Suuremmalla lumikuormalla vasajako k600 tai vasa 48x123.")
+    s("- Kevyt valokate ei riitä painoksi tuulen nostoa vastaan: kaikki liitokset katteesta perustuksiin "
+      "ankkuroidaan nostolle (kattotuoliankkurit, pilarihatut, pilarikengät, anturoiden paino).")
+    s("- Pilarianturoihin tarvitaan anturalaatta; pelkkä ø250 valuputki ei riitä kantavuudeltaan eikä nostoa "
+      "vastaan, ja putken routatartunta on katkaistava.")
+    s()
+    s("## 6 Puuttuvat lähtötiedot (vaikutus laskelmaan)")
+    s()
+    s("1. Vaihtoehto VE1 / VE2A / VE2B – laskelma kattaa kaikki; valinnan jälkeen ylimääräinen poistetaan.")
+    s("2. Kunta/sijainti → s_k, maastoluokka, routasyvyys (D_routa).")
+    s("3. Maaperä ja pohjavesi → σ_Rd, routivuus, perustustapa.")
+    s("4. Mittaukset: laattojen paksuus ja reunat, hirsipäädyn J rakenne ja hirren paksuus kannakkeiden "
+      "kohdalla, nykyisen katon alapinnan korko ja räystäs.")
+    s("5. Valokatteen tuote → ruodejako, omapaino, kiinnitys (nosto).")
+    s("6. Lasitus- ja liukuovijärjestelmä → taipumarajat, liikevarat, karmien kiinnitys.")
+    s("7. Raskaat varusteet → paikalliset vahvistukset ja omat perustukset.")
+    s("8. Rakennuslupa ja kunnan vaatimus rakennesuunnittelijasta.")
+    s()
+    s("## 7 Työmaata koskevat ohjeet (alustava)")
+    s()
+    s("- Pilarit ja palkit tuetaan väliaikaisesti vinotuin, kunnes tuulisiteet, vetotangot ja takaseinän "
+      "levytys on asennettu ja kaikki ankkuroinnit tehty.")
+    s("- Anturat valetaan routimattomaan syvyyteen tai routaeristetään; kaivannon pohja tiivistetään, "
+      "routivaa maata ei käytetä täyttöön anturoiden ympärillä.")
+    s("- Puuosat eivät saa olla maakosketuksessa; pilarin alapään ja anturan väliin pilarikenkä (rako ≥ 20 mm).")
+    s("- Hirsipäädyn kiinnityskohdat avataan ja hirren kunto tarkistetaan ennen kannakkeiden asennusta.")
+    return s
+
+
+def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    sk = O("sk")
+    tulokset = {}
+    for ve in ("VE1", "VE2"):
+        rap, tul = mitoita(ve, sk)
+        tulokset[ve] = (rap, tul)
+        p = os.path.join(OUT_DIR, f"statiikkalaskelma_{ve}.md")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("\n".join(rap.rivit) + "\n")
+        print("saved", p)
+    herkkyys = []
+    for s_k in (2.0, 2.5, 2.75, 3.0, 3.5):
+        ka = {}
+        for ve in ("VE1", "VE2"):
+            rap, _ = mitoita(ve, s_k)
+            ka[ve] = max(t["ka"] for t in rap.tarkistukset if t["tunnus"][0] in "VPRC")
+        herkkyys.append((s_k, ka))
+    sel = selostus(tulokset, herkkyys)
+    p = os.path.join(OUT_DIR, "rakenneselostus.md")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write("\n".join(sel.rivit) + "\n")
+    print("saved", p)
+    for ve, (rap, _) in tulokset.items():
+        for t in rap.tarkistukset:
+            print(f"{ve} {t['tunnus']:3s} {t['ka'] * 100:5.0f} %  {t['kohde']}")
+
+
+if __name__ == "__main__":
+    main()
