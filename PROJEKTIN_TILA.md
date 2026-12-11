@@ -1,6 +1,6 @@
 # Kesäkeittiö – projektin tila
 
-Päivitetty 11.12.2026. Tiedostorakenne: ks. `LUEMINUT.md`. GitHub: yksityinen repo `jasuomi/kesakeittio`, viimeisin commit `2e972ea` (pushaus käyttäjällä).
+Päivitetty 11.12.2026. Tiedostorakenne: ks. `LUEMINUT.md`. GitHub: yksityinen repo `jasuomi/kesakeittio` (branch main, pushaus käyttäjällä).
 
 ## Kohde
 
@@ -46,7 +46,7 @@ Oletukset: s_k 2,75 kN/m² (katolla 2,2), K_FI 1,0, tuuli v_b 21 m/s maastoluokk
 Tulokset:
 - **Väli- ja harjapalkit muutettu GL30c 90×225:ksi** (24.11., käyttäjän valinta vertailun jälkeen): taivutus 54 %, taipuma 82 %. Alkuperäinen 2×48×198 ei riittänyt (106 % / 133 %). Päivitetty DXF-arkit, esikatselut, 3D-mallit (julkaistu samoihin linkkeihin) ja laskelma. Lasiseinän yläliitokseen liikevara ≥ 15 mm.
 - **Kansilauta 28×120, poikkipalkit k500 pidetään** (käyttäjän valinta 24.11.): yhden laudan pistekuormatarkistus 135 %, kirjattu poikkeamaksi (terassikäytäntö). Rakennesuunnittelija hyväksyy tai vaihtoehtona k350 / 28×145 k400 / 34×120 k500 (+6 mm).
-- Muut riittävät: vasat 50 % (räystäsulokkeen taipuma 93 % mitoittaa; katto riittää s_k ≤ 3,0), reunapalkit ≤ 86 % (etu, jako 1374), pilarit ≤ 24 %, tuulisiteet/vetotangot 25 %, takaseinän levyjäykistys 38 %, kannake 2 × M16 8.8 läpipultti hirteen.
+- Muut riittävät: vasat 50 % (räystäsulokkeen taipuma 93 % mitoittaa; katto riittää s_k ≤ 3,0), reunapalkit ≤ 86 % (etu, jako 1374), pilarit ≤ 24 %, tuulisiteet/vetotangot 25 %, takaseinän levyjäykistys 38 %, kannake 4 × M16 8.8 läpipultti hirteen (ks. liitosten mitoitus alla).
 - **Perustussuunnitelma tehty 26.11., muutettu samana päivänä:** pohja on jo tehty routaeristetyksi sorapatjaksi (sora + Finnfoam XPS 100 + murske 0/32 150, murskepinta n. −0,300, mitattu 11.12. −0,220) – syviä perustuksia ei voi tehdä. Ratkaisu: pilarit U-muotoisella teräsbetonisella anturapalkilla 400×270 (−0,400…−0,130; murske poistetaan palkin kohdalta 100 mm, 50 mm jää, kalvo alle; 2+2 T12, T8 k300), yht. n. 12,0 m (etu-, pääty- ja takalinja); etu- ja takalinjan pituuspalkit palkin päällä bitumikermin varassa. Lattian välituet harkoilla 400×400×150 murskeen päällä (nyt 15 kpl). Palkin paino vastustaa nostoa (KA 66 %), vetotankojen voimat kumoutuvat päätypalkissa; XPS:n puristus (Finnfoam F-300, σ_Rd 90 kPa). Arkki 4: sijainti 1:50, detaljit AP ja H 1:20; myös arkki 2 ja 3D-mallit päivitetty. Sorapatja ja routaeriste ulottuvat riittävän kauas rakennuksesta (käyttäjän tieto 26.11.). Eriste on F-300 (käyttäjän tieto 26.11.). Etulinjan pään ongelma ratkaistu siirtämällä 1. etupilaria 150 mm (`FRONT_IN`): ankkureille jää ~200 mm betonia palkin päähän, palkin pää 10 mm irti laatasta. Ruodejako riippuu valokatteesta (taulukko laskelmassa).
 
 - **Päätypilarit siirretty 150 mm sisemmäs (26.11.)** päädyn liukuovia varten: alakisko lattialle pilarien ulkopuolelle (3-kiskoinen järjestelmä n. 100–120 mm + kiinnitysvara; käyttäjän arvio 100 mm). Siirto on parametri `GABLE_IN` skripteissä `build_kesakeittio.py`, `statiikka.py` ja `kesakeittio_3d_pohja.html` – tarkistetaan, kun ovituote valitaan. Vaikutukset: pilarijaot 966 / 1449 (etu myöhemmin 1374), palkkien jänne lyheni ja päätyuloke kasvoi 660:een (välipalkki 50 % / 72 %), reunapalkit ≤ 86 %, lasiseinän moduulit 1155, ylätuki 48×98 tuulelle 18 % / taipuma 42 %, anturapalkki 11,7 m, päätypalkin ulkoreuna lattian reunan alla.
@@ -66,6 +66,14 @@ Tulokset:
   - Detaljien tasomerkinnät porrastetaan nyt automaattisesti (`levels()`), arkki 4 detaljit siirretty oikealle.
 
 - **Päätykolmio umpilaudoitettu (11.12.2026)**: ylätuen 48×98 yläpuolella koko leveydeltä (reunapalkista reunapalkkiin, palkit läpi): runko 48×98 C24 k600 lappeellaan pilarien ulkopinnan tasossa, vaakasuorat naulausrimat 22×100 k600 (alin ylätuen kyljessä), peiterimalaudoitus, vesipelti yläkiskon päälle; ylätuki jatkettu etummaiseen (avoimeen) väliin. **Ei vaneria** (käyttäjän valinta 11.12.): vanerillakin kolmion kehävaikutus olisi vain n. 12 % vetotankojen jäykkyydestä, ja päädyn vaakavoima kulkee perustukselle ylätuen alapuolella liukuovien kohdalla → vetotangot säilyvät, kolmiota ei lasketa jäykistykseen; x-suuntaan ei vaikutusta. Kokonaispaksuus 92 → ulkopinta n. 58 mm lattian reunan sisäpuolella. Tolppien tuulijännitys 1,5 MPa. Sisäpuolelta näkyvät runko, rimat ja laudan tausta; tarvittaessa hyönteisverkko rimaväleihin. Päivitetty arkki 1 (selitys), arkki 2 (päätyjulkisivu), detalji 7.4, 3D-malli ja laskelma (kohdat 6c ja 7).
+
+- **Liitokset mitoitettu (11.12.2026)**, `statiikka.py` kohta 8 (+ K5 kohdassa 9), EN 1995-1-1 Johansen ja yksinkertaistettu EN 1992-4; käyttöasteet näkyvät detaljiarkeilla (`T["liitokset"]`):
+  - K1 kannake: 4 × M16 hirteen leikkaus + veto epäkeskisyydestä 6 % (yhteisvaikutus), palkin M12 7 %, hitsit 4 %. Laskelma vastasi aiemmin 2 pulttia, piirustus 4 – nyt yhtenäinen.
+  - K2 kattotuoliankkuri 4 + 4 naulaa 45 %; K3 pilarihattu: tukipaine 25 %, nosto 8 %, reunapalkin M10 42 %.
+  - K4 kemialliset ankkurit (kulmapilari, c 57/55, τ_Rk,cr 7 MPa **oletus**): kartio 48 %, sidos 68 %, reuna 31 %, yhteis 74 %; pilarin M12 24 %.
+  - Vetotangon pää 44 %, ylätuen ruuvit 19 %, välikappaleen kulmalevy 65 %, K5 betoniruuvit 55 % (tuotearvot N_Rd 3,0 / V_Rd 4,0 kN **oletus**), kulmateräs 31 %.
+  - **Korjattu detaljeihin**: vetotangon pää 2 × ruuvi 10×100 (n. 140 %, ei riittänyt) → 2 × M12 8.8 läpipultti; pilarihatun ja pilarikengän M12-pultit ≥ 90 mm pilarin päästä (EC5 a3,t ≥ 84; olivat 34–75); K1:n palkkipultit 90 mm palkin päästä (sivulevyt 130×150×6), 50 mm alapinnasta.
+  - Tarkennetaan tuotevalinnan yhteydessä: ankkurin ja betoniruuvin tuotearvot, kattotuoliankkurin nostokestävyys ≥ 1,4 kN.
 
 ## Seuraavat vaiheet
 

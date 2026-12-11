@@ -105,12 +105,29 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 | tuulisiteen veto | 24 % | OK |
 | vetotangon veto | 24 % | OK |
 | takaseinän levyjäykistys | 38 % | OK |
-| kannake, pystykuorma, 2 pulttia | 45 % | OK |
+| kannake, pultit hirteen: 4 x M16, leikkaus 2.1 kN + veto 1.32 kN / pultti | 6 % | OK |
+| kannake, palkin 2 x M12 (sivulevyt 6, kaksileikkeinen) | 7 % | OK |
+| kannake, sivulevyjen hitsit taustalevyyn (a4, 4 x 150) | 4 % | OK |
+| kattotuoliankkuri, 4 + 4 ankkurinaulaa 4,0x40 | 45 % | OK |
+| pilarihattu, pilarin pään puristus (syiden suuntaan) | 6 % | OK |
+| pilarihattu, palkin tukipaine pohjalevyllä | 25 % | OK |
+| pilarihattu, nosto: 2 x M12 palkin ja 2 x M12 pilarin läpi | 8 % | OK |
+| reunapalkin pilarihattu, nosto: 1 x M10 reunapalkin läpi | 42 % | OK |
+| pilarikenkä, ankkurit: betonin kartiomurto (veto) | 48 % | OK |
+| pilarikenkä, ankkurit: sidosmurto (veto) | 68 % | OK |
+| pilarikenkä, ankkurit: reunamurto (leikkaus kohti reunaa c₁) | 31 % | OK |
+| pilarikenkä, ankkurit: veto + leikkaus | 74 % | OK |
+| pilarikenkä, pilarin 2 x M12 keskilevyn läpi (nosto) | 24 % | OK |
+| vetotangon pää, levy pilariin 2 x M12 8.8 läpipultti | 44 % | OK |
+| päädyn ylätuki, kiinnitys pilariin 2 x ruuvi 8x160 (tuulen imu) | 19 % | OK |
+| 1. vasan välikappale hirteen, kulmalevy 2 x ruuvi 8x120 | 65 % | OK |
 | kansilauta 28x120, poikkipalkit k500 (valittu, poikkeama – ks. selostus) | 135 % | poikkeama, ks. 5 |
 | poikkipalkki, taivutus | 53 % | OK |
 | poikkipalkki, taipuma (ominais, välitön) | 8 % | OK |
 | pituuspalkki, taivutus | 32 % | OK |
 | pituuspalkki, taipuma (ominais, välitön) | 11 % | OK |
+| pituuspalkin kulmateräs laattaan, betoniruuvi veto + leikkaus | 55 % | OK |
+| kulmateräs L100x100x8, hyllyn taivutus | 31 % | OK |
 | anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla) | 38 % | OK |
 | anturapalkki, nosto koko U-palkille (0,9 × paino) | 79 % | OK |
 | anturapalkki, paikallinen nosto (paino 2.0 m matkalta) | 61 % | OK |
@@ -133,7 +150,7 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
   Yläpinnan korko pysyy, alapinta laskee 27 mm: välipalkin alapinta +2.342, liukuoven aukko n. 2240. Palkki 90 leveä pilarin 115 päällä – pilarihattu/sivulevyt mitoitetaan 90-leveälle palkille.
 - **Päätykolmio umpilaudoitettu** (11.12.2026, ennen kiinteä lasi): runko 48x98 k600 ylätuen päällä, naulausrimat ja peiterimalaudoitus, ei vaneria; ylätuki jatkettu myös etummaiseen väliin. Päädyn vaakavoimat kulkevat perustukselle ylätuen alapuolella, joten vetotangot säilyvät; vanerillakin kolmion kehävaikutus olisi vain n. 12 % tankojen jäykkyydestä, joten vaneri jätettiin pois (tilaajan valinta 11.12.) eikä kolmiota lasketa jäykistykseen.
 - **Kansilauta 28x120, poikkipalkit k500 – tilaajan valinta 24.11.2026, poikkeama.** Pistekuorma Q_k = 2,0 kN yhdelle laudalle ei täyty (yksi lauta, SC3). Vaihtoehdot: 28x120 k350 94 %; 28x145 k400 89 %; 34x120 k500 92 % (lattia +6 mm). Jako k500 vastaa terasseilla yleistä käytäntöä (k500–600), ja tasaisen hyötykuorman osalta lattia riittää; paikallinen pistekuorma voi taivuttaa yksittäistä lautaa. Rakennesuunnittelija hyväksyy poikkeaman tai osoittaa sen kuorman jakautumisella; muussa tapauksessa jako k350.
-- Väli- ja harjapalkkien kannakkeisiin hirsipäätyyn tarvitaan vähintään 2 läpipulttia M16 8.8 / kannake (oletettu hirren paksuus 130 mm). Hirsipäädyn rakenne kannakkeiden kohdalla on varmistettava.
+- Väli- ja harjapalkkien kannakkeisiin hirsipäätyyn tarvitaan vähintään 4 läpipulttia M16 8.8 / kannake (oletettu hirren paksuus 130 mm). Hirsipäädyn rakenne kannakkeiden kohdalla on varmistettava.
 - Välipalkin taipuma lasiseinän asennuksen jälkeen ≈ 8 mm → lasiseinän ja liukuoven yläliitokseen liikevara ≥ 15 mm.
 - Katossa mitoittaa vasan räystäsulokkeen taipuma; se riittää s_k ≤ 3,0 kN/m² asti. Suuremmalla lumikuormalla vasajako k600 tai vasa 48x123.
 - Kevyt valokate ei riitä painoksi tuulen nostoa vastaan: kaikki liitokset katteesta perustuksiin ankkuroidaan nostolle (kattotuoliankkurit, pilarihatut, pilarikengät, anturoiden paino).

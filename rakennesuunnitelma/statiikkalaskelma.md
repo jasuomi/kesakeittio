@@ -160,39 +160,62 @@ Takaseinä (rankarunko 48x98 k600 + havuvaneri 12 mm), pituus 3.73 m, naulaus 2,
 
 ## 8 Liitokset
 
-**K1 Väli- ja harjapalkin teräskannake hirsipäätyyn J.** Läpipultit M16 8.8 aluslevyin, paksu teräslevy (t ≥ 8 mm) yksileikkeisenä, kuorma kohtisuoraan hirren syitä vastaan: f_h,90,k = 13.9 MPa (ρ_k = 320, hirsi t = 130 mm), M_y,Rk = 324 Nm → F_v,Rk = 15.3 kN, F_v,Rd = 9.4 kN/pultti.
+**K1 Väli- ja harjapalkin teräskannake hirsipäätyyn J** (detalji 5.1–5.2). **4 x M16 8.8** hirren läpi kahteen hirsikerrokseen, taustalevy 200x310x10, aluslevyt 60x60x6 hirren sisäpinnassa. Leikkaus: paksu teräslevy, kuorma kohtisuoraan syitä vastaan: f_h,90,k = 13.9 MPa (ρ_k = 320, t = 130 mm), M_y,Rk = 324 Nm → F_v,Rd = 9.4 kN/pultti. Hyllyn kuorma 65 mm seinästä aiheuttaa momentin, jonka ylempi pulttipari ottaa vetona (rivit 250 ja 60 mm levyn alareunasta, puristus levyn alareunassa) + aksiaalivoima ±1.2 kN / 4: F_ax,Ed = 1.32 kN/pultti; aluslevyn puristus hirteen F_ax,Rd = 3·f_c,90,d·A = 13.6 kN (f_c,90,k 2,2 MPa, oletus).
 
-- kannake, pystykuorma, 2 pulttia: 8.42 / 18.9 kN = **45 %** OK (välipalkki mitoittaa)
-  - Lisäksi aksiaalivoima ±1.2 kN (pultit vedossa aluslevyjen kautta, puristus hyllyn kautta) ja nosto 1.3 kN. Pultit eri hirsikerroksiin, reunaetäisyys hirren yläpinnasta ≥ 4d = 64 mm, väli ≥ 4d. **Edellyttää, että kannakkeen kohdalla on hirttä** (ei kevytrakenteista päätykolmiota) – tarkistetaan.
+- kannake, pultit hirteen: 4 x M16, leikkaus 2.1 kN + veto 1.32 kN / pultti: 0.06 / 1.00  = **6 %** OK ((F_ax/R_ax)² + (F_v/R_v)²)
+- kannake, palkin 2 x M12 (sivulevyt 6, kaksileikkeinen): 1.78 / 26.2 kN = **7 %** OK (nosto 1.3 + aksiaali 1.2 kN, f_h,90)
+  - M12-pultit palkissa: etäisyys palkin päästä ≥ 84 mm (kuormitettu pää, aksiaalivoima seinää kohti) ja palkin alareunasta ≥ 4d = 48 mm → sivulevyt 130x150x6, pultit 90 mm palkin päästä, 50 ja 115 mm alapinnasta.
+- kannake, sivulevyjen hitsit taustalevyyn (a4, 4 x 150): 8.47 / 241 MPa = **4 %** OK (S355, f_vw,d)
+  - Pultit eri hirsikerroksiin, reunaetäisyys hirren yläpinnasta ≥ 4d = 64 mm, väli ≥ 4d. **Edellyttää, että kannakkeen kohdalla on hirttä** (ei kevytrakenteista päätykolmiota) – tarkistetaan.
 
-**Ankkurinaula 4,0x40** teräslevyn läpi (ohut levy): F_v,Rk ≈ min(0,4·f_h·t·d; 1,15·√(2·M_y·f_h·d)) ≈ 1,15 kN → F_v,Rd = 0.80 kN (tuuli, kmod 0,9). Valmistajan ilmoittamia arvoja voi käyttää.
+**K2 Vasa – palkki, kattotuoliankkuri jokaisessa risteyksessä** (detalji 6.1–6.2). Ankkurinaula 4,0x40 teräslevyn läpi (ohut levy): F_v,Rk ≈ 1,15 kN → F_v,Rd = 0.80 kN (tuuli, kmod 0,9). Ankkurissa 4 naulaa vasaan ja 4 palkkiin; mitoittaa toisen puolen naulat. Nostovoima (0,9G – 1,5W) suurimmalla kuormitusleveydellä:
 
-**K2 Vasa – palkki (kattotuoliankkuri jokaisessa risteyksessä).** Mitoittava nostovoima (0,9G – 1,5W) suurimmalla kuormitusleveydellä:
+| tuki | nosto F_Ed kN | kapasiteetti kN | KA |
+|---|---|---|---|
+| reunapalkki | 1.43 | 3.18 | 45 % |
+| välipalkki | 0.82 | 3.18 | 26 % |
+| harjapalkki | 0.40 | 3.18 | 13 % |
 
-| tuki | nosto F_Ed kN | ankkurinauloja vähintään (yhteensä vasaan + palkkiin / 2) |
-|---|---|---|
-| reunapalkki | 1.43 | 2 |
-| välipalkki | 0.82 | 2 |
-| harjapalkki | 0.40 | 2 |
+- kattotuoliankkuri, 4 + 4 ankkurinaulaa 4,0x40: 1.43 / 3.18 kN = **45 %** OK (tuotteen ilmoittama nostokestävyys oltava ≥ F_Ed)
 
-**K3 Palkki – pilari ja K4 pilari – antura.** Palkin pää pilarin päällä, sivulevyt tai pilarihattu naulattuna/pultattuna, pilarikenkä (esim. säädettävä, kuumasinkitty) ankkuroitu anturaan kemiallisella ankkurilla M12. Mitoittavat voimat:
+**K3 Palkki – pilari ja K4 pilari – anturapalkki.** Mitoittavat voimat (vetotankojen pystykomponentti vaikuttaa vain pilarin alapäähän, koska tangon yläpää on kiinni pilarissa):
 
-| pilari | puristus N_Ed kN | nosto N_Ed kN (sis. vetotangot) |
-|---|---|---|
-| takareuna x 6362 | 3.9 | 1.3 |
-| takareuna x 7328 | 5.3 | 1.7 |
-| takareuna x 8292 | 5.1 | 0.9 |
-| takareuna x 9258 | 7.0 | 7.6 |
-| etureuna x 6512 | 5.9 | 1.9 |
-| etureuna x 7885 | 7.6 | 1.9 |
-| etureuna x 9258 | 7.3 | 7.6 |
-| pääty y 1046 (välipalkki) | 12.7 | 7.4 |
-| pääty y 2100 (harjapalkki) | 9.8 | 2.1 |
-| pääty y 3154 (välipalkki) | 12.7 | 7.4 |
+| pilari | puristus N_Ed kN | nosto yläpäässä kN (katto) | nosto alapäässä kN (sis. vetotangot) |
+|---|---|---|---|
+| takareuna x 6362 | 3.9 | 1.3 | 1.3 |
+| takareuna x 7328 | 5.3 | 1.7 | 1.7 |
+| takareuna x 8292 | 5.1 | 0.9 | 0.9 |
+| takareuna x 9258 | 7.0 | 2.3 | 7.6 |
+| etureuna x 6512 | 5.9 | 1.9 | 1.9 |
+| etureuna x 7885 | 7.6 | 1.9 | 1.9 |
+| etureuna x 9258 | 7.3 | 2.4 | 7.6 |
+| pääty y 1046 (välipalkki) | 12.7 | 2.2 | 7.4 |
+| pääty y 2100 (harjapalkki) | 9.8 | 2.1 | 2.1 |
+| pääty y 3154 (välipalkki) | 12.7 | 2.2 | 7.4 |
 
-Vaakavoima pilarin alapäässä ≤ puolet tuulikuormasta pilarille; pilarikengän leikkauskestävyys ≥ 2 kN.
+Pilarihattu (detalji 5.3): pohjalevy 130x130x8, sivulevyt 6 mm palkin ja pilarin sivuilla, 2 x M12 8.8 palkin ja 2 x M12 8.8 pilarin läpi; reunapalkin pilarilla (6.1) 1 x M10 reunapalkin ja 2 x M12 pilarin läpi.
 
-**K5 Lattian pituuspalkit laatan reunaan**: kulmateräs ja betoniruuvit; mitoittava pystyreaktio kohdassa 9.
+- pilarihattu, pilarin pään puristus (syiden suuntaan): 0.96 / 16.3 MPa = **6 %** OK
+- pilarihattu, palkin tukipaine pohjalevyllä: 0.74 / 2.92 MPa = **25 %** OK (l_ef = 190, k_c,90 = 1,75)
+- pilarihattu, nosto: 2 x M12 palkin ja 2 x M12 pilarin läpi: 2.16 / 26.2 kN = **8 %** OK (pilarin pultit ≥ 84 mm pilarin yläpäästä)
+- reunapalkin pilarihattu, nosto: 1 x M10 reunapalkin läpi: 2.40 / 5.72 kN = **42 %** OK
+
+**K4 Pilarikenkä anturapalkkiin** (detalji 6.3–6.4): pohjalevy 160x100x10, **2 x M12 kemiallinen ankkuri** h_ef ≥ 110, väli 110 palkin suuntaisesti. Mitoittaa takalinjan kulmapilari: nosto 7.6 kN (sis. vetotangot), vaakavoima ≤ 2 kN, reunaetäisyydet c₁ = 57 (varren ulkopinta) ja c₂ = 55 (varren pää). Yksinkertaistettu EN 1992-4, halkeillut betoni C25/30, γ_M = 1,5; sidoslujuus τ_Rk,cr = 7.0 MPa on **oletus** – tarkistetaan valitun ankkurin arvoilla tai valmistajan ohjelmalla (reunaetäisyys on pieni; vaihtoehto valuun asennettavat kierretangot). Halkeaminen: varressa raudoitus.
+
+- pilarikenkä, ankkurit: betonin kartiomurto (veto): 7.63 / 15.8 kN = **48 %** OK (A_c,N/A⁰ = 0.67, ψ_s = 0.80)
+- pilarikenkä, ankkurit: sidosmurto (veto): 7.63 / 11.2 kN = **68 %** OK
+- pilarikenkä, ankkurit: reunamurto (leikkaus kohti reunaa c₁): 2.00 / 6.36 kN = **31 %** OK
+- pilarikenkä, ankkurit: veto + leikkaus: 0.74 / 1.00  = **74 %** OK (β_N^1,5 + β_V^1,5)
+- pilarikenkä, pilarin 2 x M12 keskilevyn läpi (nosto): 7.63 / 31.2 kN = **24 %** OK (pultit ≥ 84 mm pilarin alapäästä, väli ≥ 5d = 60)
+
+- vetotangon pää, levy pilariin 2 x M12 8.8 läpipultti: 5.78 / 13.1 kN = **44 %** OK (yksileikkeinen, ohut levy, f_h,90 (varmalla puolella))
+  - Alapään levyssä alempi pultti ≥ 84 mm pilarin alapäästä (kuormitettu pää). Aiempi 2 x ruuvi 10x100 ei riittänyt (n. 140 %).
+
+- päädyn ylätuki, kiinnitys pilariin 2 x ruuvi 8x160 (tuulen imu): 1.10 / 5.82 kN = **19 %** OK (ulosveto / kannan läpivetäytyminen (kanta 20))
+
+- 1. vasan välikappale hirteen, kulmalevy 2 x ruuvi 8x120: 2.45 / 3.77 kN = **65 %** OK (koko y-voima välikappaleille (varmalla puolella), d_ef = 6)
+
+**K5 Lattian pituuspalkit laatan reunaan**: ks. kohta 9 (tukireaktio lasketaan lattian yhteydessä).
 
 ## 9 Lattia
 
@@ -221,6 +244,9 @@ Pituuspalkit 2x48x123 kyll., suurin kuormitusleveys 1054 mm. Tukilinjat: terassi
 - pituuspalkki, taivutus: 3.68 / 11.6 MPa = **32 %** OK (M_Ed = 0.89 kNm)
 - pituuspalkki, taipuma (ominais, välitön): 0.37 / 3.43 mm = **11 %** OK (raja L/400, L = 1372)
 - Pituuspalkin tukireaktio: välianturat 5.2 kN, laatan reunaan (K5) 2.0 kN, VE2 etureunan pilarianturat 7.2 kN.
+- **K5 pituuspalkki laatan reunaan** (detalji 7.1): kulmateräs L100x100x8, pituus 120, 2 x betoniruuvi ø10 h_ef ≥ 60 laatan reunaan, 4 x ruuvi 6x60 palkkiin (sijainti; kuorma hyllyn tukipaineella). R_Ed = 1.95 kN, epäkeskisyys 56 mm → veto 0.91 kN ja leikkaus 0.98 kN / ruuvi. Betoniruuvin mitoitusarvot N_Rd 3.0 kN / V_Rd 4.0 kN ovat **oletus** (tyypillinen tuote, halkeillut C20/25) – tarkistetaan valitun tuotteen arvoilla ja laatan reunan kunto; ruuvin etäisyys laatan alapintaan ≥ 90 mm.
+- pituuspalkin kulmateräs laattaan, betoniruuvi veto + leikkaus: 0.55 / 1.00  = **55 %** OK (lineaarinen yhteisvaikutus)
+- kulmateräs L100x100x8, hyllyn taivutus: 73.2 / 235 MPa = **31 %** OK
 
 ## 10 Perustukset
 
@@ -294,12 +320,29 @@ Sorapatja ja routaeriste ulottuvat tilaajan tiedon mukaan riittävän kauas rake
 | J1 | tuulisiteen veto | 24 % | OK |
 | J2 | vetotangon veto | 24 % | OK |
 | J3 | takaseinän levyjäykistys | 38 % | OK |
-| K1 | kannake, pystykuorma, 2 pulttia | 45 % | OK |
+| K1 | kannake, pultit hirteen: 4 x M16, leikkaus 2.1 kN + veto 1.32 kN / pultti | 6 % | OK |
+| K1b | kannake, palkin 2 x M12 (sivulevyt 6, kaksileikkeinen) | 7 % | OK |
+| K1c | kannake, sivulevyjen hitsit taustalevyyn (a4, 4 x 150) | 4 % | OK |
+| K2 | kattotuoliankkuri, 4 + 4 ankkurinaulaa 4,0x40 | 45 % | OK |
+| K3a | pilarihattu, pilarin pään puristus (syiden suuntaan) | 6 % | OK |
+| K3b | pilarihattu, palkin tukipaine pohjalevyllä | 25 % | OK |
+| K3c | pilarihattu, nosto: 2 x M12 palkin ja 2 x M12 pilarin läpi | 8 % | OK |
+| K3d | reunapalkin pilarihattu, nosto: 1 x M10 reunapalkin läpi | 42 % | OK |
+| K4a | pilarikenkä, ankkurit: betonin kartiomurto (veto) | 48 % | OK |
+| K4b | pilarikenkä, ankkurit: sidosmurto (veto) | 68 % | OK |
+| K4c | pilarikenkä, ankkurit: reunamurto (leikkaus kohti reunaa c₁) | 31 % | OK |
+| K4d | pilarikenkä, ankkurit: veto + leikkaus | 74 % | OK |
+| K4e | pilarikenkä, pilarin 2 x M12 keskilevyn läpi (nosto) | 24 % | OK |
+| T1 | vetotangon pää, levy pilariin 2 x M12 8.8 läpipultti | 44 % | OK |
+| H3 | päädyn ylätuki, kiinnitys pilariin 2 x ruuvi 8x160 (tuulen imu) | 19 % | OK |
+| J4 | 1. vasan välikappale hirteen, kulmalevy 2 x ruuvi 8x120 | 65 % | OK |
 | L3 | kansilauta 28x120, poikkipalkit k500 (valittu, poikkeama – ks. selostus) | 135 % | poikkeama |
 | L5 | poikkipalkki, taivutus | 53 % | OK |
 | L6 | poikkipalkki, taipuma (ominais, välitön) | 8 % | OK |
 | L7 | pituuspalkki, taivutus | 32 % | OK |
 | L8 | pituuspalkki, taipuma (ominais, välitön) | 11 % | OK |
+| K5 | pituuspalkin kulmateräs laattaan, betoniruuvi veto + leikkaus | 55 % | OK |
+| K5b | kulmateräs L100x100x8, hyllyn taivutus | 31 % | OK |
 | F1 | anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla) | 38 % | OK |
 | F2 | anturapalkki, nosto koko U-palkille (0,9 × paino) | 79 % | OK |
 | F3 | anturapalkki, paikallinen nosto (paino 2.0 m matkalta) | 61 % | OK |

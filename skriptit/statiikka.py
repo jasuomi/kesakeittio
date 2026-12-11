@@ -825,47 +825,93 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     # ------------------------------------------------ 9 liitokset
     r("## 8 Liitokset")
     r()
-    # K1 kannake hirsipäätyyn, pultit M16 8.8 hirren läpi
+    # ---- apufunktiot (EN 1995-1-1 8.2 ja 8.5, köysivaikutus jätetty huomiotta)
+    def fh_b(rho, d, a90=False):                                     # pultti/tappi, f_h,0,k tai f_h,90,k
+        f = 0.082 * (1 - 0.01 * d) * rho
+        return f / (1.35 + 0.015 * d) if a90 else f
+
+    def My_b(d, fu=800):
+        return 0.3 * fu * d ** 2.6
+
+    def st_ohut(fh, t, d, My):                                       # teräs-puu, ohut levy, yksileikkeinen (8.9)
+        return min(0.4 * fh * t * d, 1.15 * math.sqrt(2 * My * fh * d))
+
+    def st_paksu(fh, t, d, My):                                      # teräs-puu, paksu levy / keskilevy (8.10, 8.11)
+        return min(fh * t * d, fh * t * d * (math.sqrt(2 + 4 * My / (fh * d * t ** 2)) - 1),
+                   2.3 * math.sqrt(My * fh * d))
+
+    def st_2ohut(fh, t2, d, My):                                     # ohuet ulkolevyt, kaksileikkeinen (8.13), 2 leikettä
+        return 2 * min(0.5 * fh * t2 * d, 1.15 * math.sqrt(2 * My * fh * d))
+
+    kmS, kmW = KMOD[("SC2", "keski")], KMOD[("SC2", "lyhyt")]
+    rhoGL = GL30["rho"]
+    a3t = lambda d: max(7 * d, 80)                                   # noqa: E731, kuormitettu pää (pultti)
+    lii = {}
+
+    # K1 kannake hirsipäätyyn: 4 x M16 8.8 hirren läpi (2 kerrosta), 2 x M12 palkin läpi
     d = 16
     rhok = O("hirsi_rhok")
     t1 = O("t_hirsi")
-    fh0 = 0.082 * (1 - 0.01 * d) * rhok
-    k90 = 1.35 + 0.015 * d
-    fh90 = fh0 / k90
-    My = 0.3 * 800 * d ** 2.6
-    FvRk = min(fh90 * t1 * d * (math.sqrt(2 + 4 * My / (fh90 * d * t1 ** 2)) - 1),
-               2.3 * math.sqrt(My * fh90 * d), fh90 * t1 * d)
-    FvRd = KMOD[("SC2", "keski")] * FvRk / GM_LIITOS
+    fh90 = fh_b(rhok, d, True)
+    My = My_b(d)
+    FvRk = st_paksu(fh90, t1, d, My)
+    FvRd = kmS * FvRk / GM_LIITOS
     RJ = max(tulos["välipalkki"]["R_J"], tulos["harjapalkki"]["R_J"])
-    nb = max(2, math.ceil(RJ / FvRd))
-    r(f"**K1 Väli- ja harjapalkin teräskannake hirsipäätyyn J.** Läpipultit M16 8.8 aluslevyin, paksu teräslevy "
-      f"(t ≥ 8 mm) yksileikkeisenä, kuorma kohtisuoraan hirren syitä vastaan: f_h,90,k = {fh90:.1f} MPa "
-      f"(ρ_k = {rhok}, hirsi t = {t1} mm), M_y,Rk = {My / 1000:.0f} Nm → F_v,Rk = {FvRk / 1000:.1f} kN, "
-      f"F_v,Rd = {FvRd / 1000:.1f} kN/pultti.")
+    RJ_up = max(tulos["välipalkki"]["R_J_up"], tulos["harjapalkki"]["R_J_up"])
+    nb = 4
+    e1, z1, z2 = 65, 250, 60                       # kuorman epäkeskisyys ja pulttirivit levyn alareunasta (detalji 5.1)
+    T_b = RJ * e1 * z1 / (2 * (z1 ** 2 + z2 ** 2)) + N_kann * 1000 / nb      # N / ylempi pultti
+    A_al = 60 * 60 - math.pi * 9 ** 2
+    FaxRd = kmS * 3 * 2.2 * A_al / GM_LIITOS        # aluslevyn puristus hirteen (8.5.2), f_c,90,k 2,2 (C18)
+    ka_K1 = (T_b / FaxRd) ** 2 + (RJ / nb / FvRd) ** 2
+    r(f"**K1 Väli- ja harjapalkin teräskannake hirsipäätyyn J** (detalji 5.1–5.2). **4 x M16 8.8** hirren läpi "
+      "kahteen hirsikerrokseen, taustalevy 200x310x10, aluslevyt 60x60x6 hirren sisäpinnassa. Leikkaus: paksu "
+      f"teräslevy, kuorma kohtisuoraan syitä vastaan: f_h,90,k = {fh90:.1f} MPa (ρ_k = {rhok}, t = {t1} mm), "
+      f"M_y,Rk = {My / 1000:.0f} Nm → F_v,Rd = {FvRd / 1000:.1f} kN/pultti. Hyllyn kuorma {e1} mm seinästä "
+      f"aiheuttaa momentin, jonka ylempi pulttipari ottaa vetona (rivit {z1} ja {z2} mm levyn alareunasta, "
+      f"puristus levyn alareunassa) + aksiaalivoima ±{N_kann:.1f} kN / {nb}: F_ax,Ed = {T_b / 1000:.2f} kN/pultti; "
+      f"aluslevyn puristus hirteen F_ax,Rd = 3·f_c,90,d·A = {FaxRd / 1000:.1f} kN (f_c,90,k 2,2 MPa, oletus).")
     r()
-    r.tarkista("K1", f"kannake, pystykuorma, {nb} pulttia", RJ / 1000, nb * FvRd / 1000, "kN",
-               ("välipalkki" if tulos["välipalkki"]["R_J"] >= tulos["harjapalkki"]["R_J"] else "harjapalkki")
-               + " mitoittaa")
-    r(f"  - Lisäksi aksiaalivoima ±{N_kann:.1f} kN (pultit vedossa aluslevyjen kautta, puristus hyllyn "
-      "kautta) ja nosto " + f"{max(tulos['välipalkki']['R_J_up'], tulos['harjapalkki']['R_J_up']) / 1000:.1f} kN. "
-      "Pultit eri hirsikerroksiin, reunaetäisyys hirren yläpinnasta ≥ 4d = 64 mm, väli ≥ 4d. "
+    r.tarkista("K1", f"kannake, pultit hirteen: {nb} x M16, leikkaus {RJ / nb / 1000:.1f} kN + veto "
+               f"{T_b / 1000:.2f} kN / pultti", ka_K1, 1.0, "", "(F_ax/R_ax)² + (F_v/R_v)²")
+    # palkin M12 sivulevyjen läpi: nosto (kohtisuoraan syitä) ja aksiaalivoima (syiden suuntaan) yhdessä
+    FvM12_90 = kmW * st_2ohut(fh_b(rhoGL, 12, True), PALKKI.b, 12, My_b(12)) / GM_LIITOS
+    F_pb = math.hypot(RJ_up, N_kann * 1000)
+    r.tarkista("K1b", "kannake, palkin 2 x M12 (sivulevyt 6, kaksileikkeinen)", F_pb / 1000, 2 * FvM12_90 / 1000, "kN",
+               f"nosto {RJ_up / 1000:.1f} + aksiaali {N_kann:.1f} kN, f_h,90")
+    r(f"  - M12-pultit palkissa: etäisyys palkin päästä ≥ {a3t(12)} mm (kuormitettu pää, aksiaalivoima seinää "
+      "kohti) ja palkin alareunasta ≥ 4d = 48 mm → sivulevyt 130x150x6, pultit 90 mm palkin päästä, 50 ja 115 mm "
+      "alapinnasta.")
+    # hitsit: sivulevyt taustalevyyn a4 molemmin puolin, korkeus 150
+    fvw = 470 / (math.sqrt(3) * 0.9 * GM2)
+    Aw, Ww = 4 * 4 * 150, 4 * 4 * 150 ** 2 / 6
+    s_w = math.hypot(RJ / Aw, RJ * (e1 - 10) / Ww)
+    r.tarkista("K1c", "kannake, sivulevyjen hitsit taustalevyyn (a4, 4 x 150)", s_w, fvw, "MPa", "S355, f_vw,d")
+    r("  - Pultit eri hirsikerroksiin, reunaetäisyys hirren yläpinnasta ≥ 4d = 64 mm, väli ≥ 4d. "
       "**Edellyttää, että kannakkeen kohdalla on hirttä** (ei kevytrakenteista päätykolmiota) – tarkistetaan.")
     tulos["K1_pultit"] = nb
     tulos["K1_FvRd"] = FvRd
+    lii["K1"] = ka_K1
     r()
-    # ankkurinaulat
+
+    # K2 kattotuoliankkurit
     Fnail = 0.9 * 1150 / GM_LIITOS
-    r(f"**Ankkurinaula 4,0x40** teräslevyn läpi (ohut levy): F_v,Rk ≈ min(0,4·f_h·t·d; 1,15·√(2·M_y·f_h·d)) "
-      f"≈ 1,15 kN → F_v,Rd = {Fnail / 1000:.2f} kN (tuuli, kmod 0,9). Valmistajan ilmoittamia arvoja voi käyttää.")
-    r()
-    r("**K2 Vasa – palkki (kattotuoliankkuri jokaisessa risteyksessä).** Mitoittava nostovoima (0,9G – 1,5W) "
+    n_k2 = 4
+    r(f"**K2 Vasa – palkki, kattotuoliankkuri jokaisessa risteyksessä** (detalji 6.1–6.2). Ankkurinaula 4,0x40 "
+      f"teräslevyn läpi (ohut levy): F_v,Rk ≈ 1,15 kN → F_v,Rd = {Fnail / 1000:.2f} kN (tuuli, kmod 0,9). Ankkurissa "
+      f"{n_k2} naulaa vasaan ja {n_k2} palkkiin; mitoittaa toisen puolen naulat. Nostovoima (0,9G – 1,5W) "
       "suurimmalla kuormitusleveydellä:")
     r()
-    rivit = []
-    for nm, F in F_anc.items():
-        rivit.append((nm, f"{F:.2f}", max(2, math.ceil(F * 1000 / Fnail))))
-    r.taulu(["tuki", "nosto F_Ed kN", "ankkurinauloja vähintään (yhteensä vasaan + palkkiin / 2)"], rivit)
-    # K3 palkki-pilari
+    r.taulu(["tuki", "nosto F_Ed kN", "kapasiteetti kN", "KA"],
+            [(nm, f"{F:.2f}", f"{n_k2 * Fnail / 1000:.2f}", f"{F * 1000 / (n_k2 * Fnail) * 100:.0f} %")
+             for nm, F in F_anc.items()])
+    Fk2 = max(F_anc.values())
+    r.tarkista("K2", f"kattotuoliankkuri, {n_k2} + {n_k2} ankkurinaulaa 4,0x40", Fk2, n_k2 * Fnail / 1000, "kN",
+               "tuotteen ilmoittama nostokestävyys oltava ≥ F_Ed")
+    lii["K2"] = Fk2 * 1000 / (n_k2 * Fnail)
+    r()
+
+    # K3 palkki – pilari (pilarihattu)
     rivit = []
     for nimi, p in pil_max.items():
         Nup = p["Nup"]
@@ -873,17 +919,108 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
                 abs(p["y"] - PU2) < 1:
             if abs(p["x"] - X_OUT) < 1:
                 Nup += tulos["Vp_tanko"]
-        rivit.append((nimi, f"{p['N'] / 1000:.1f}", f"{Nup / 1000:.1f}"))
+        rivit.append((nimi, f"{p['N'] / 1000:.1f}", f"{p['Nup'] / 1000:.1f}", f"{Nup / 1000:.1f}"))
         p["Nup_tot"] = Nup
-    r("**K3 Palkki – pilari ja K4 pilari – antura.** Palkin pää pilarin päällä, sivulevyt tai pilarihattu "
-      "naulattuna/pultattuna, pilarikenkä (esim. säädettävä, kuumasinkitty) ankkuroitu anturaan "
-      "kemiallisella ankkurilla M12. Mitoittavat voimat:")
+    r("**K3 Palkki – pilari ja K4 pilari – anturapalkki.** Mitoittavat voimat (vetotankojen pystykomponentti "
+      "vaikuttaa vain pilarin alapäähän, koska tangon yläpää on kiinni pilarissa):")
     r()
-    r.taulu(["pilari", "puristus N_Ed kN", "nosto N_Ed kN (sis. vetotangot)"], rivit)
-    r("Vaakavoima pilarin alapäässä ≤ puolet tuulikuormasta pilarille; pilarikengän leikkauskestävyys ≥ 2 kN.")
+    r.taulu(["pilari", "puristus N_Ed kN", "nosto yläpäässä kN (katto)", "nosto alapäässä kN (sis. vetotangot)"],
+            rivit)
+    N_max = max(p["N"] for p in pil_max.values())
+    reuna = [p for n_, p in pil_max.items() if "reuna" in n_]
+    GLp = [p for n_, p in pil_max.items() if "reuna" not in n_]
+    up_GL = max(p["Nup"] for p in GLp)
+    up_re = max(p["Nup"] for p in reuna)
+    fc0d = kmS * GL30["fc0"] / GL30["gM"]
+    fc90d = kmS * GL30["fc90"] / GL30["gM"]
+    r("Pilarihattu (detalji 5.3): pohjalevy 130x130x8, sivulevyt 6 mm palkin ja pilarin sivuilla, 2 x M12 8.8 "
+      "palkin ja 2 x M12 8.8 pilarin läpi; reunapalkin pilarilla (6.1) 1 x M10 reunapalkin ja 2 x M12 pilarin läpi.")
     r()
-    # K5 laatan reunaan
-    r("**K5 Lattian pituuspalkit laatan reunaan**: kulmateräs ja betoniruuvit; mitoittava pystyreaktio kohdassa 9.")
+    r.tarkista("K3a", "pilarihattu, pilarin pään puristus (syiden suuntaan)", N_max / P ** 2, fc0d, "MPa")
+    l_ef = 130 + 2 * 30
+    r.tarkista("K3b", "pilarihattu, palkin tukipaine pohjalevyllä", N_max / (PALKKI.b * l_ef), 1.75 * fc90d, "MPa",
+               f"l_ef = {l_ef}, k_c,90 = 1,75")
+    Fp_M12 = kmW * st_2ohut(fh_b(rhoGL, 12), P, 12, My_b(12)) / GM_LIITOS          # pilari, syiden suuntaan
+    Fb_M12 = kmW * st_2ohut(fh_b(rhoGL, 12, True), PALKKI.b, 12, My_b(12)) / GM_LIITOS
+    r.tarkista("K3c", "pilarihattu, nosto: 2 x M12 palkin ja 2 x M12 pilarin läpi", up_GL / 1000,
+               2 * min(Fp_M12, Fb_M12) / 1000, "kN", f"pilarin pultit ≥ {a3t(12)} mm pilarin yläpäästä")
+    Fe_M10 = kmW * st_2ohut(fh_b(C24["rho"], 10, True), 48, 10, My_b(10)) / GM_LIITOS
+    r.tarkista("K3d", "reunapalkin pilarihattu, nosto: 1 x M10 reunapalkin läpi", up_re / 1000, Fe_M10 / 1000, "kN")
+    lii["K3"] = max(up_GL / (2 * min(Fp_M12, Fb_M12)), up_re / Fe_M10, N_max / (PALKKI.b * l_ef) / (1.75 * fc90d))
+    r()
+
+    # K4 pilarikenkä anturapalkkiin: 2 x M12 kemiallinen ankkuri, h_ef 110, palkin suuntaisesti s = 110
+    up4 = max(p["Nup_tot"] for p in pil_max.values())
+    V4 = 2000.0
+    hef, d4, s4, c1, c2 = 110, 12, 110, 57, 55     # takalinjan kulmapilari: c1 varren ulkopintaan, c2 varren päähän
+    fck = 25
+    NRk0 = 7.7 * math.sqrt(fck) * hef ** 1.5
+    ccr = 1.5 * hef
+    AcN = (min(c2, ccr) + s4 + ccr) * (c1 + min(O("b_varsi") - c1, ccr))
+    psi_s = 0.7 + 0.3 * min(c1, c2) / ccr
+    NRd_c = NRk0 * AcN / (3 * hef) ** 2 * psi_s / 1.5
+    tau_cr, tau_ucr = 7.0, 12.0                    # MPa, sidoslujuus (OLETUS, tyypillinen epoksi M12 C25/30)
+    scr_p = min(7.3 * d4 * math.sqrt(tau_ucr), 3 * hef)
+    ccr_p = scr_p / 2
+    ApN = (min(c2, ccr_p) + s4 + ccr_p) * (c1 + min(O("b_varsi") - c1, ccr_p))
+    psi_sp = 0.7 + 0.3 * min(c1, c2) / ccr_p
+    NRd_p = math.pi * d4 * hef * tau_cr * ApN / scr_p ** 2 * psi_sp / 1.5
+    lf = min(hef, 12 * d4)
+    al, be = 0.1 * (lf / c1) ** 0.5, 0.1 * (d4 / c1) ** 0.2
+    VRk0 = 1.7 * d4 ** al * lf ** be * math.sqrt(fck) * c1 ** 1.5
+    AcV = (min(c2, 1.5 * c1) + s4 + 1.5 * c1) * 1.5 * c1
+    psi_sV = 0.7 + 0.3 * min(c2, 1.5 * c1) / (1.5 * c1)
+    VRd_c = VRk0 * AcV / (4.5 * c1 ** 2) * psi_sV / 1.5
+    r(f"**K4 Pilarikenkä anturapalkkiin** (detalji 6.3–6.4): pohjalevy 160x100x10, **2 x M12 kemiallinen ankkuri** "
+      f"h_ef ≥ {hef}, väli {s4} palkin suuntaisesti. Mitoittaa takalinjan kulmapilari: nosto {up4 / 1000:.1f} kN "
+      f"(sis. vetotangot), vaakavoima ≤ {V4 / 1000:.0f} kN, reunaetäisyydet c₁ = {c1} (varren ulkopinta) ja "
+      f"c₂ = {c2} (varren pää). Yksinkertaistettu EN 1992-4, halkeillut betoni C25/30, γ_M = 1,5; sidoslujuus "
+      f"τ_Rk,cr = {tau_cr} MPa on **oletus** – tarkistetaan valitun ankkurin arvoilla tai valmistajan ohjelmalla "
+      "(reunaetäisyys on pieni; vaihtoehto valuun asennettavat kierretangot). Halkeaminen: varressa raudoitus.")
+    r()
+    r.tarkista("K4a", "pilarikenkä, ankkurit: betonin kartiomurto (veto)", up4 / 1000, NRd_c / 1000, "kN",
+               f"A_c,N/A⁰ = {AcN / (3 * hef) ** 2:.2f}, ψ_s = {psi_s:.2f}")
+    r.tarkista("K4b", "pilarikenkä, ankkurit: sidosmurto (veto)", up4 / 1000, NRd_p / 1000, "kN")
+    r.tarkista("K4c", "pilarikenkä, ankkurit: reunamurto (leikkaus kohti reunaa c₁)", V4 / 1000, VRd_c / 1000, "kN")
+    bN, bV = max(up4 / NRd_c, up4 / NRd_p), V4 / VRd_c
+    r.tarkista("K4d", "pilarikenkä, ankkurit: veto + leikkaus", bN ** 1.5 + bV ** 1.5, 1.0, "", "β_N^1,5 + β_V^1,5")
+    Fk4 = kmW * 2 * st_paksu(fh_b(rhoGL, 12), (P - 8) / 2, 12, My_b(12)) / GM_LIITOS   # keskilevy 8, 2 leikettä
+    r.tarkista("K4e", "pilarikenkä, pilarin 2 x M12 keskilevyn läpi (nosto)", up4 / 1000, 2 * Fk4 / 1000, "kN",
+               f"pultit ≥ {a3t(12)} mm pilarin alapäästä, väli ≥ 5d = 60")
+    lii["K4"] = max(up4 / NRd_c, up4 / NRd_p, bN ** 1.5 + bV ** 1.5, up4 / (2 * Fk4))
+    r()
+
+    # vetotangon pää: levy 80x160x8 + korvake, 2 x M12 8.8 läpipultti pilarin läpi
+    Ft = tulos["F_tanko"]
+    Fr_M12 = kmW * st_ohut(fh_b(rhoGL, 12, True), P, 12, My_b(12)) / GM_LIITOS
+    r.tarkista("T1", "vetotangon pää, levy pilariin 2 x M12 8.8 läpipultti", Ft / 1000, 2 * Fr_M12 / 1000, "kN",
+               "yksileikkeinen, ohut levy, f_h,90 (varmalla puolella)")
+    r(f"  - Alapään levyssä alempi pultti ≥ {a3t(12)} mm pilarin alapäästä (kuormitettu pää). Aiempi 2 x ruuvi "
+      "10x100 ei riittänyt (n. 140 %).")
+    lii["T1"] = Ft / (2 * Fr_M12)
+    r()
+
+    # päädyn ylätuki pilariin: 2 x ruuvi 8x160 / pilari, tuulen imu → ulosveto
+    R_h = k.gQ * q_k * Lh                                             # N, kahden puolikkaan jänteen reaktio
+    l_ef8 = 160 - 48
+    fax = 0.52 * 8 ** -0.5 * l_ef8 ** -0.1 * rhoGL ** 0.8
+    Fax8 = min(fax * 8 * l_ef8 * (rhoGL / 350) ** 0.8, 10.5 * 20 ** 2 * (C24["rho"] / 350) ** 0.8)
+    Fax8_d = kmW * Fax8 / GM_LIITOS
+    r.tarkista("H3", "päädyn ylätuki, kiinnitys pilariin 2 x ruuvi 8x160 (tuulen imu)", R_h / 1000,
+               2 * Fax8_d / 1000, "kN", "ulosveto / kannan läpivetäytyminen (kanta 20)")
+    lii["H3"] = R_h / (2 * Fax8_d)
+    r()
+
+    # 1. vasan välikappaleet hirsiin: kulmalevy 6 mm, 2 x ruuvi 8x120 / välikappale
+    H_blk = k.gQ * F_y / 2 / 2 * 1000                                # N / välikappale (kaikki y-voima välikappaleille)
+    dE = 6.0
+    Fs8 = kmW * st_ohut(fh_b(rhok, dE), 114, dE, My_b(dE, 600)) / GM_LIITOS
+    r.tarkista("J4", "1. vasan välikappale hirteen, kulmalevy 2 x ruuvi 8x120", H_blk / 1000, 2 * Fs8 / 1000, "kN",
+               "koko y-voima välikappaleille (varmalla puolella), d_ef = 6")
+    lii["J4"] = H_blk / (2 * Fs8)
+    tulos["liitokset"] = lii
+    r()
+    r("**K5 Lattian pituuspalkit laatan reunaan**: ks. kohta 9 (tukireaktio lasketaan lattian yhteydessä).")
     r()
 
     # ------------------------------------------------ 10 lattia
@@ -977,6 +1114,22 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
       f"{Rmax_laatta / 1000:.1f} kN" + (f", VE2 etureunan pilarianturat {R_etu / 1000:.1f} kN." if ve2 else "."))
     tulos["R_lattia"] = Rmax_lattia
     tulos["R_laatta"] = Rmax_laatta
+    # K5 pituuspalkki laatan reunaan: L100x100x8, pituus 120, 2 x betoniruuvi ø10 h_ef 60, 4 x ruuvi 6x60 palkkiin
+    e5, z5 = 56, 60                                # kuorman etäisyys laatan pinnasta, ruuvien vipuvarsi
+    N5 = Rmax_laatta * e5 / z5 / 2
+    V5 = Rmax_laatta / 2
+    NRd5, VRd5 = 3000.0, 4000.0                    # N, betoniruuvi ø10 h_ef 60, C20/25 halkeillut (OLETUS, tuote)
+    r(f"- **K5 pituuspalkki laatan reunaan** (detalji 7.1): kulmateräs L100x100x8, pituus 120, 2 x betoniruuvi ø10 "
+      f"h_ef ≥ 60 laatan reunaan, 4 x ruuvi 6x60 palkkiin (sijainti; kuorma hyllyn tukipaineella). R_Ed = "
+      f"{Rmax_laatta / 1000:.2f} kN, epäkeskisyys {e5} mm → veto {N5 / 1000:.2f} kN ja leikkaus {V5 / 1000:.2f} kN / "
+      f"ruuvi. Betoniruuvin mitoitusarvot N_Rd {NRd5 / 1000:.1f} kN / V_Rd {VRd5 / 1000:.1f} kN ovat **oletus** "
+      "(tyypillinen tuote, halkeillut C20/25) – tarkistetaan valitun tuotteen arvoilla ja laatan reunan kunto; "
+      "ruuvin etäisyys laatan alapintaan ≥ 90 mm.")
+    r.tarkista("K5", "pituuspalkin kulmateräs laattaan, betoniruuvi veto + leikkaus", N5 / NRd5 + V5 / VRd5, 1.0, "",
+               "lineaarinen yhteisvaikutus")
+    M5 = Rmax_laatta * (e5 - 8)
+    r.tarkista("K5b", "kulmateräs L100x100x8, hyllyn taivutus", M5 / (120 * 8 ** 2 / 6), 235 / GM0, "MPa")
+    tulos["liitokset"]["K5"] = max(N5 / NRd5 + V5 / VRd5, M5 / (120 * 8 ** 2 / 6) / 235)
     tulos["R_lattia_etu"] = R_etu
     r()
 

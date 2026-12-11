@@ -54,7 +54,10 @@ F = dict(
     up_vasa=T["F_vasa_ankkuri"],
     F_tanko=T["F_tanko"], F_side=T["F_side"], n_side=T["n_naula_side"],
     R_laatta=T["R_laatta"], H_J=T["H_J"] * 1000,
+    up_cap=max(p["Nup"] for p in T["pilarit"].values()),
 )
+LII = T["liitokset"]                             # käyttöasteet statiikka.py:n kohdasta 8
+PCT = lambda k: f"KA {LII[k] * 100:.0f} %"   # noqa: E731
 # M12 8.8 kaksileikkeisenä ohuiden teräslevyjen välissä puussa (GL30c, kuorma syiden suuntaan), lyhytaik.
 _d = 12
 _fh = 0.082 * (1 - 0.01 * _d) * 390
@@ -300,12 +303,12 @@ def det_K1_side(ox, oy, colx):
         v.line((10, PH * i / 6), (385, PH * i / 6), "K-BEAM")
     v.steel(0, -130, 10, 180)                           # taustalevy
     v.steel(10, -8, 120, 0)                             # hylly
-    v.rect(10, 0, 120, 150, "K-STEEL")                  # sivulevy
+    v.rect(10, 0, 140, 150, "K-STEEL")                  # sivulevy
     for zz in (-70, 120):
         v.bolt_h(-LOG_T - 12, 22, zz, 16)
         v.steel(-LOG_T - 6, zz - 30, -LOG_T, zz + 30)
-    for zz in (45, 110):
-        v.bolt_end(65, zz, 12)
+    for zz in (50, 115):
+        v.bolt_end(100, zz, 12)
     v.dim_h(-LOG_T, 0, -200, -60)
     v.dim_h(10, 120, -8, -110, "110")
     v.dim_v(0, PH, 400, 70)
@@ -313,8 +316,8 @@ def det_K1_side(ox, oy, colx):
     v.level(180, PH, lv(TOP_PU1), 180)
     callouts(v, [(-LOG_T / 2, 340, f"hirsipääty J (olemassa), t = {LOG_T} (oletus, mitataan)", "K-LOG"),
                  (5, 170, "taustalevy 200x310x10", "K-STEEL"),
-                 (115, 150, "sivulevyt 2 kpl 110x150x6", "K-STEEL"),
-                 (65, 110, "2 x M12 8.8 palkin ja sivulevyjen läpi\n(nosto, aksiaalivoima)", "K-BOLT"),
+                 (135, 150, "sivulevyt 2 kpl 130x150x6", "K-STEEL"),
+                 (100, 115, "2 x M12 8.8 palkin ja sivulevyjen läpi, 90 palkin\npäästä, 50 ja 115 alapinnasta (nosto, aksiaalivoima)", "K-BOLT"),
                  (300, PH - 20, f"väli-/harjapalkki {PAL.nimi}", "K-BEAM"),
                  (60, -4, "hylly 110x110x8, tukipinta 100", "K-STEEL"),
                  (-LOG_T - 3, 120, "aluslevyt 60x60x6 hirren sisäpinnassa", "K-BOLT"),
@@ -340,7 +343,7 @@ def det_K1_front(ox, oy, colx):
         w.bolt_end(yy, -70, 16)
     for yy in (-73, 73):
         w.bolt_end(yy, 120, 16)
-    for zz in (45, 110):
+    for zz in (50, 115):
         w.bolt_h(-PB / 2 - 20, PB / 2 + 20, zz, 12)
     w.dim_h(-100, 100, -130, -60)
     w.dim_h(-55, 55, -70, -130)
@@ -364,18 +367,18 @@ def det_K3(ox, oy, colx):
     v.steel(-P / 2 - 6, -8, P / 2 + 6, 0)
     v.steel(-PB / 2 - 6, 0, -PB / 2, 140)
     v.steel(PB / 2, 0, PB / 2 + 6, 140)
-    v.steel(-P / 2 - 6, -170, -P / 2, -8)
-    v.steel(P / 2, -170, P / 2 + 6, -8)
+    v.steel(-P / 2 - 6, -200, -P / 2, -8)
+    v.steel(P / 2, -200, P / 2 + 6, -8)
     for zz in (50, 105):
         v.bolt_h(-PB / 2 - 22, PB / 2 + 22, zz, 12)
-    for zz in (-60, -130):
+    for zz in (-90, -160):
         v.bolt_h(-P / 2 - 22, P / 2 + 22, zz, 12)
     v.dim_h(-P / 2, P / 2, -380, -50)
     v.dim_v(0, PH, -PB / 2 - 6, -60)
     v.level(P / 2 + 60, PH, lv(TOP_PU1), 120)
     callouts(v, [(PB / 2 + 6, 120, "pilarihattu hitsattu: pohjalevy 130x130x8,\nsivulevyt 6 mm", "K-STEEL"),
                  (PB / 2 + 22, 50, "2 x M12 8.8 palkin läpi", "K-BOLT"),
-                 (P / 2 + 22, -130, "2 x M12 8.8 pilarin läpi", "K-BOLT"),
+                 (P / 2 + 22, -160, "2 x M12 8.8 pilarin läpi,\n≥ 90 pilarin yläpäästä, väli 70", "K-BOLT"),
                  (0, -300, "pilari GL30c 115x115", "K-POST"),
                  (0, PH - 40, f"välipalkki {PAL.nimi}, jatkuu yli\n(uloke päätyräystääseen 660)", "K-BEAM")],
              colx, oy + PH + 40)
@@ -391,14 +394,14 @@ def sheet5():
     notes(2150, 1430, ["#K1 mitoitusvoimat (kannake hirsipäätyyn)",
                        f"pystykuorma V_Ed = {KN(F['V_J'])} kN (välipalkki), nosto {KN(F['up_J'])} kN",
                        f"aksiaalivoima N_Ed = ±{KN(F['N_J'])} kN (tuuli päätyyn)",
-                       f"M16 hirteen F_v,Rd = {KN(F['FvRd'])} kN/pultti; 4 pulttia → "
-                       f"KA {F['V_J'] / (4 * F['FvRd']) * 100:.0f} %",
+                       f"M16 hirteen F_v,Rd = {KN(F['FvRd'])} kN/pultti; 4 pulttia, leikkaus + veto "
+                       f"(epäkeskisyys) {PCT('K1')}",
                        "Edellyttää hirttä kannakkeen kohdalla (ei kevyttä päätykolmiota)",
                        "- tarkistetaan avaamalla; hylly tasataan kiilalevyin",
                        "#K3 mitoitusvoimat (pilarihattu)",
                        f"puristus N_Ed = {KN(F['N_pil'])} kN (välipalkin pilari)",
-                       f"nosto N_Ed = {KN(F['up_pil'])} kN (sis. päädyn vetotangot)",
-                       f"M12 8.8 kaksileikkeinen F_v,Rd ≈ {KN(FV_M12)} kN/pultti",
+                       f"nosto N_Ed = {KN(F['up_cap'])} kN (katto; vetotangot vain alapäähän)",
+                       f"tukipaine, pultit ja reunapalkin M10 {PCT('K3')}",
                        "puristus pohjalevyn kautta pilarin päähän",
                        "#Yleistä",
                        "Teräsosat S355 kuumasinkitty, pultit 8.8 HDG aluslevyin.",
@@ -417,10 +420,11 @@ def det_edge(ox, oy, colx):
     v.steel(-P / 2 - 6, -8, P / 2 + 6, 0)
     v.steel(-30, 0, -24, 100)
     v.steel(24, 0, 30, 100)
-    v.steel(-P / 2 - 6, -140, -P / 2, -8)
-    v.steel(P / 2, -140, P / 2 + 6, -8)
+    v.steel(-P / 2 - 6, -170, -P / 2, -8)
+    v.steel(P / 2, -170, P / 2 + 6, -8)
     v.bolt_h(-50, 50, 50, 10)
-    v.bolt_h(-P / 2 - 22, P / 2 + 22, -75, 12)
+    for zz in (-90, -150):
+        v.bolt_h(-P / 2 - 22, P / 2 + 22, zz, 12)
     top = lambda u: st.ktop(st.PF + u) - 50 - zt                # noqa: E731
     bot = lambda u: top(u) - 98 / COS                            # noqa: E731
     u0, u1 = -592, 800
@@ -442,7 +446,7 @@ def det_edge(ox, oy, colx):
                  (26, EDGE_H + 60, f"kattotuoliankkuri jokaiseen vasaan, nosto\n"
                   f"{KN(F['up_vasa']['reunapalkki'] * 1000)} kN: ≥ 2 x 4 ankkurinaulaa 4,0x40", "K-STEEL"),
                  (0, EDGE_H / 2, "reunapalkki 48x123 C24", "K-BEAM"),
-                 (P / 2 + 6, -40, "pilarihattu 48:lle palkille: sivulevyt 6,\n1 x M10 palkin, 2 x M12 pilarin läpi",
+                 (P / 2 + 6, -40, "pilarihattu 48:lle palkille: sivulevyt 6,\n1 x M10 palkin, 2 x M12 pilarin läpi (≥ 90 päästä)",
                   "K-STEEL"),
                  (u0 - 11, bot(u0), "räystäslauta / otsalauta", "K-FRAME"),
                  (0, -280, "pilari GL30c 115x115", "K-POST")], colx, oy + 620)
@@ -503,16 +507,16 @@ def det_K4(ox_p, oy_p, colx_p, ox_s, oy_s, colx_s):
     w.steel(-50, 0, 50, 10)
     w.steel(-10, 10, 10, 30)
     w.steel(-P / 2, 30, P / 2, 36)
-    w.steel(-4, 36, 4, 130)
+    w.steel(-4, 36, 4, 230)
     w.rect(-P / 2, 36, P / 2, 260, "K-POST")
     w.brk_h(-P / 2 - 10, P / 2 + 10, 260, "K-POST")
-    for zz in (70, 110):
+    for zz in (125, 195):
         w.bolt_h(-P / 2 - 14, P / 2 + 14, zz, 12)
     w.line((0, -110), (0, 15), "K-BOLT")
     w.dim_v(0, 30, -P / 2, -50, "30")
     w.dim_h(P / 2 - av, P / 2, -160, -50)
     callouts(w, [(P / 2, 220, "pilari GL30c 115x115, keskiuraan levy 8 mm", "K-POST"),
-                 (P / 2 + 14, 110, "2 x M12 8.8 tai tappivaarnat", "K-BOLT"),
+                 (P / 2 + 14, 195, "2 x M12 8.8, ≥ 90 pilarin alapäästä, väli 70", "K-BOLT"),
                  (10, 20, "säädettävä pilarikenkä, rako puuhun ≥ 20,\nnostokestävä", "K-STEEL"),
                  (0, -60, "ankkuri M12, h_ef ≥ 110", "K-BOLT"),
                  (P / 2 - 40, -140, f"anturapalkin varsi {av:.0f}, yläpinta −0,130", "K-CONC")], colx_s, oy_s + 520)
@@ -528,7 +532,8 @@ def sheet6():
                      f"reunapilari: puristus {KN(F['N_pil_reuna'])} kN, nosto {KN(F['up_pil_reuna'])} kN "
                      "(kulma, sis. vetotangot)",
                      f"pilarikenkä K4: puristus {KN(F['N_pil'])} kN, nosto {KN(F['up_pil'])} kN, vaakavoima ≤ 2 kN",
-                     "ankkurin kapasiteetti reunaetäisyydellä 57 mm valmistajan ohjelmalla;",
+                     f"ankkurit (EN 1992-4 yksinkertaistettu, τ_Rk oletus) {PCT('K4')};",
+                     f"kattotuoliankkuri {PCT('K2')}; tarkistetaan tuotteen arvoilla",
                      "vaihtoehto valuun asennettavat kierretangot M12 + hakaset"], 2300)
     finish_sheet(6, "Liitosdetaljit: vasat, reunapalkki, pilarikenkä")
 
@@ -563,7 +568,7 @@ def det_rod(ox, oy, colx):
     v.brk_h(-P / 2 - 10, P / 2 + 10, 250, "K-POST")
     v.steel(-40, -60, 40, 100)
     for zz in (-30, 70):
-        v.bolt_end(0, zz, 10)
+        v.bolt_end(0, zz, 12)
     v.steel(40, 10, 70, 30)
     v.circle(60, 20, 7, "K-BOLT")
     ang = math.radians(62)
@@ -572,7 +577,7 @@ def det_rod(ox, oy, colx):
     v.line((64, 18), (x2 + 4, z2 - 2), "K-BOLT")
     callouts(v, [(x2 - 20, z2 - 40, f"vetotanko M12 (4.6), haarukkapää,\nkiristin keskellä; F_Ed = {KN(F['F_tanko'])} kN",
                   "K-BOLT"),
-                 (40, 80, "levy 80x160x8 + korvake,\n2 x ruuvi 10x100 pilariin", "K-STEEL"),
+                 (40, 80, "levy 80x160x8 + korvake, 2 x M12 8.8 läpipultti\npilarin läpi (alapäässä alempi ≥ 90 pilarin päästä)", "K-STEEL"),
                  (-P / 2, -100, "päätypilari 115x115", "K-POST")], colx, oy + 520)
     title("7.2  VETOTANGON PÄÄ 1:5", ox - 250, 2860, "pilarin sisäpinta; ylä- ja alapää samoin")
 
@@ -669,7 +674,11 @@ def sheet7():
     notes(2700, 560 + 380, ["#Hirsipäädyn vaakavoimat",
                             f"y-suunta: välikappaleille ja kannakkeille {KN(F['H_J'])} kN",
                             "takareunapalkki nurkkalevyllä E/J-hirsinurkkaan",
-                            "(levy 6 mm, 4 ruuvia 8x120)"], 1300)
+                            "(levy 6 mm, 4 ruuvia 8x120)",
+                            "#Käyttöasteet (statiikkalaskelma, kohdat 8-9)",
+                            f"K5 betoniruuvit {PCT('K5')} (tuotearvot oletus)",
+                            f"vetotangon pää {PCT('T1')}, ylätuen ruuvit {PCT('H3')}",
+                            f"välikappaleen kulmalevy {PCT('J4')}"], 1300)
     finish_sheet(7, "Liitosdetaljit: lattia, jäykistys, lasitukset")
 
 
