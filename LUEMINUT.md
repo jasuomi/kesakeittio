@@ -5,12 +5,12 @@ Valittu vaihtoehto **VE2A** (26.11.2026): lasiseinä välipalkin linjassa (y 104
 | Kansio | Sisältö |
 |---|---|
 | `nykytila/` | Saunan nykytila lupapiirustuksista: `sauna_nykytila_pohja_1-50.dxf`, `sauna_nykytila_julkisivut_1-50.dxf`, `sauna_nykytila_pohja_skannausreferenssi.dxf` (+ `sauna_nykytila_skannausalusta.png`) |
-| `kesakeittio_VE2/` | VE2A: arkit 1–4 (A3, 1:50), esikatselukuvat, `kesakeittio_VE2A_3d.html` |
+| `kesakeittio_VE2/` | VE2A: arkit 1–4 (A3, 1:50), liitosdetaljit arkit 5–7 (A3, 1:10/1:5), esikatselukuvat, `kesakeittio_VE2A_3d.html` |
 | `rakennesuunnitelma/` | `rakenneselostus.md`, `statiikkalaskelma.md` (luonnos, oletukset merkitty) |
-| `skriptit/` | `build_nykytila_pohja.py`, `build_nykytila_julkisivut.py`, `build_kesakeittio.py` (oletus VE2A), `build_kesakeittio_3d.py` (pohja `kesakeittio_3d_pohja.html`), `statiikka.py` (rakennesuunnitelman laskelmat), `photomontage_kesakeittio.py` |
+| `skriptit/` | `build_nykytila_pohja.py`, `build_nykytila_julkisivut.py`, `build_kesakeittio.py` (oletus VE2A), `build_kesakeittio_3d.py` (pohja `kesakeittio_3d_pohja.html`), `statiikka.py` (rakennesuunnitelman laskelmat), `build_detaljit.py` (liitosdetaljit), `esikatselu.py` (PNG-esikatselut), `photomontage_kesakeittio.py` |
 | `vanhat/` | Vanhentuneet luonnokset ja fotomontaasi (avoin, pidempi rakenne) |
 
-Arkit: `arkki1_kattorakenne`, `arkki2_lattiarunko_paaty`, `arkki3_julkisivut`, `arkki4_perustukset` (perustussuunnitelma sorapatjan päälle + detaljit 1:20, mitat ja kuormat `statiikka.py`:stä). Mallitila = A3-arkki 1:50.
+Arkit: `arkki1_kattorakenne`, `arkki2_lattiarunko_paaty`, `arkki3_julkisivut`, `arkki4_perustukset` (perustussuunnitelma sorapatjan päälle + detaljit 1:20, mitat ja kuormat `statiikka.py`:stä). Mallitila = A3-arkki 1:50. Liitosdetaljit `arkki5_liitokset_kannake`, `arkki6_liitokset_vasat`, `arkki7_liitokset_lattia_lasit`: mallitila = A3-arkki 1:10.
 
 Kaikki kesäkeittiön tiedostot syntyvät uudelleen komennoilla:
 
@@ -18,6 +18,8 @@ Kaikki kesäkeittiön tiedostot syntyvät uudelleen komennoilla:
 python skriptit/build_kesakeittio.py
 python skriptit/build_kesakeittio_3d.py
 python skriptit/statiikka.py
+python skriptit/build_detaljit.py
+python skriptit/esikatselu.py
 ```
 
 `#`-alkuiset tiedostot ovat LibreCADin automaattisia varmuuskopioita.

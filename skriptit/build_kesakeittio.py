@@ -45,15 +45,15 @@ OUT_DIR = os.path.join(ROOT, "kesakeittio_VE1" if VE == "1" else "kesakeittio_VE
 os.makedirs(OUT_DIR, exist_ok=True)
 SHEET_NAMES = {1: "kattorakenne", 2: "lattiarunko_paaty", 3: "julkisivut", 4: "perustukset"}
 OUT = os.path.join(OUT_DIR, "kesakeittio_VE" + VE + "_arkki{}_{}_1-50.dxf")
-N_SHEETS = 4
+N_SHEETS = 7
 SCALE = 50
 TH, TH_T, TH_SHEET = 2.5 * SCALE, 3.5 * SCALE, 5 * SCALE
 PAGE_W, PAGE_H = 420 * SCALE, 297 * SCALE          # A3
 
 # ================================================================ mitoitus (mm)
 # olemassa oleva
-SLAB_X1 = 6302                  # terassilaatan pääty
-TSLAB_Y1 = 1600                 # terassilaatan takareuna; sen takana laatta päättyy seinälinjaan J
+SLAB_X1 = 5465 + 840            # terassilaatan pääty (ulkonema 840, mitattu 11.12.)
+TSLAB_Y1 = -65 + 1740           # terassilaatan takareuna (leveys 1740 etuseinän linjasta, mitattu); sen takana laatta päättyy seinälinjaan J
 WALL_J = 5465                   # päätyseinän J ulkopinta
 LOG_END = 5630                  # hirsien nurkkaulokkeet
 FACE_B, FACE_E = -65, 4265      # pitkien seinien ulkopinnat
@@ -62,7 +62,7 @@ MAIN_RIDGE, MAIN_T = 3300, 130
 TAN = math.tan(math.radians(22.5))
 COS = math.cos(math.radians(22.5))
 YC = 2100                       # harjalinja (sama kuin nykyinen)
-GROUND = -300
+TER_Z = 122                      # kuistin ja terassin kannen pinta (runko + kansilauta 122, mitattu 11.12.)
 
 # kesäkeittiö
 KX1 = 5465 + 4000               # 9465: 4 m päätyseinän J ulkopinnasta (laatan pääty seinälinjassa)
@@ -135,6 +135,27 @@ GD_Y1 = FY1 - 25                                               # takaseinän sis
 GD_HDR = (EDGE_BOT, EDGE_BOT + 98)                             # ylätuki 48x98 C24 pilarien ulkopinnassa
 GD_TOP = GD_HDR[0] - 60                                        # ovilehtien yläreuna (yläkisko)
 GD_N = 4                                                       # ovilehtiä
+# päätykolmio (11.12.): umpilaudoitus ylätuen yläpuolella reunapalkista reunapalkkiin, palkit läpi
+TRI_Y0, TRI_Y1 = PF + EDGE_W / 2, PR - EDGE_W / 2
+BOARD_V = 120                                                  # pystylaudoituksen jako
+TRI_T = 48 + 22 + 22                                           # runko lappeellaan + naulausrima + lauta (ei vaneria)
+
+
+def kolmio_top(under):
+    """kolmion yläreuna: vasojen alapinta, palkkien kohdalla palkin alapinta"""
+    def f(y):
+        for yb, h, _ in BEAMS[1:-1]:
+            if abs(y - yb) < BW_OF[h] / 2:
+                return beam_top(yb) - h
+        return under(y)
+    return f
+
+
+def kolmio_pts():
+    ys = [TRI_Y0]
+    for yb, h, _ in BEAMS[1:-1]:
+        ys += [yb - BW_OF[h] / 2 - 0.01, yb - BW_OF[h] / 2, yb + BW_OF[h] / 2, yb + BW_OF[h] / 2 + 0.01]
+    return ys + [TRI_Y1]
 
 # jäykistys
 BR_X0, BR_X1 = RX0 + 24, X_OUT              # tuulisiteet ensimmäisestä vasasta päätypilareihin
@@ -162,6 +183,7 @@ STRIP_FOOT_X = [STRIP_X0 + 120 + i * (X_IN - STRIP_X0 - 120) / 3 for i in range(
 sys.path.insert(0, HERE)
 import statiikka as st  # noqa: E402
 Z_M = st.O("z_murske")                                      # murskepinta
+GROUND = Z_M
 Z_XPS = Z_M - st.O("t_murske")                              # eristeen yläpinta
 Z_SORA = Z_XPS - st.O("t_xps")                              # eristeen alapinta = sorapatjan pinta
 # T-anturapalkki: jalka eristeen päällä murskeen alla (keskeisesti pilarilinjalla), näkyvä varsi lattian
@@ -169,10 +191,10 @@ Z_SORA = Z_XPS - st.O("t_xps")                              # eristeen alapinta 
 AJ, HJ = st.O("b_jalka"), st.O("h_jalka")                   # jalka
 AV, HV = st.O("b_varsi"), st.O("h_varsi")                   # varsi
 AB = AJ                                                     # kantava leveys (anturoiden väistöön)
-Z_J0, Z_J1 = Z_XPS, Z_XPS + HJ                              # jalka -0.450 ... -0.350
+Z_J0, Z_J1 = Z_XPS, Z_XPS + HJ                              # jalka eristeen päällä
 Z_AP1 = Z_J1 + HV                                           # varren yläpinta -0.130
 HB = st.O("B_harkko")                                       # lattian harkko HB x HB x 100 eristeen päällä
-Z_H1 = Z_XPS + 100                                          # harkon yläpinta -0.350 (50 mm murskeen alla)
+Z_H1 = Z_XPS + 100                                          # harkon yläpinta (50 mm murskeen alla)
 FX0, RX0_ = SLAB_X1 + 10, WALL_J + 10                       # etu- ja takalinjan alkupäät
 YR_V = FY1 - AV / 2                                         # takalinjan varren keskilinja (ulkopinta FY1)
 GX1 = X_OUT + AJ / 2                                        # jalan pääty
@@ -206,7 +228,7 @@ LAYERS = {   # nimi: (väri, viivatyyppi, viivanpaksuus 1/100 mm)
     "K-ROOF": (5, None, 35), "K-WALL": (4, None, 25), "K-STEEL": (6, None, 25),
     "K-HIDDEN": (9, "HIDDEN", 18), "K-EAVE": (9, "DASHDOT", 18), "K-DIM": (2, None, 18),
     "K-TEXT": (7, None, 25), "K-LEVEL": (2, None, 18), "K-FRAME-SHEET": (7, None, 50),
-    "K-GLASS": (140, None, 25), "K-BRACE": (1, None, 35),
+    "K-GLASS": (140, None, 25), "K-BRACE": (1, None, 35), "K-CLAD": (32, None, 18),
     "K-CONC": (8, None, 35), "K-REBAR": (1, None, 25), "K-SOIL": (33, None, 13),
 }
 doc = msp = None
@@ -239,7 +261,7 @@ def finish_sheet(no, content):
     for t, x, y, h in ((f"KESÄKEITTIÖ VE{VE} - SAUNAN PÄÄTY", tb[0] + 200, tb[3] - 450, TH_SHEET * 0.8),
                        (content, tb[0] + 200, tb[3] - 900, TH_T),
                        (f"VE{VE}: {VE_DESC}", tb[0] + 200, tb[1] + 600, TH),
-                       ("Luonnos 26.11.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*", tb[0] + 200,
+                       ("Luonnos 11.12.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*", tb[0] + 200,
                         tb[1] + 200, TH * 0.85),
                        ("ARKKI", tb[2] - 1350, tb[1] + 650, TH), (f"{no}/{N_SHEETS}", tb[2] - 1350, tb[1] + 150,
                                                                   TH_SHEET)):
@@ -354,11 +376,11 @@ def existing_plan(v, roof=True):
     v.text("SAUNA (olemassa oleva)", 2700, 2050, h=TH_T, align=TA.MIDDLE_CENTER)
     if TER_CUT:                                                # VE2A: terassi katkaistu lasiseinän kohdalta
         v.pl([(2630, 0), (2630, FACE_B), (6305, FACE_B), (6305, GW_Y - 45), (5465, GW_Y - 45)], "K-EXIST")
-        v.pl([(5465, GW_Y + 45), (6305, GW_Y + 45), (6305, 1600), (5465, 1600)], "K-DEMO")
+        v.pl([(5465, GW_Y + 45), (6305, GW_Y + 45), (6305, TSLAB_Y1), (5465, TSLAB_Y1)], "K-DEMO")
     else:
-        v.pl([(2630, 0), (2630, FACE_B), (6305, FACE_B), (6305, 1600), (5465, 1600)], "K-EXIST")
+        v.pl([(2630, 0), (2630, FACE_B), (6305, FACE_B), (6305, TSLAB_Y1), (5465, TSLAB_Y1)], "K-EXIST")
     v.rect(2430, TERR_Y, 6305, FACE_B, "K-DEMO")               # terassin uloke ja jatke puretaan
-    v.text("kuisti +0.165 (säilyy)", 3900, 650, h=TH * 0.8, align=TA.MIDDLE_CENTER)
+    v.text(f"kuisti +{TER_Z / 1000:.3f} (säilyy)", 3900, 650, h=TH * 0.8, align=TA.MIDDLE_CENTER)
     if roof:
         v.pl([(-600, -600), (-600, 4800), (6000, 4800), (6000, 1635), (6410, 1635), (6410, -870),
               (2225, -870), (2225, -600)], "K-EAVE", closed=True)
@@ -459,17 +481,17 @@ NOTES_LATTIA = """#LATTIA +0.028 (runko pohjalaatan yläpinnan tasossa ±0.000)
 - Kansilauta 28x120 kyll., rako 5, pituussuuntaan
 - Pituuspalkit 2x48x123 kyll. pilarilinjoissa (katkaistaan pilarin kohdalla),
   poikkipalkit 48x123 k500 väliin
-- Etulattia seinälinjasta 625 (5 lautaa), askelma kuistilta seinälinjassa
+- Etulattia seinälinjasta 625 (5 lautaa), askelma kuistilta seinälinjassa __STEP__
 - Runko alkaa laatan reunasta: terassin kohdalla laatan päädystä,
   terassin ja takaseinän välillä seinälinjasta J
-- Perustukset: arkki 4 (perustussuunnitelma)"""
+- Perustukset: arkki 4 (perustussuunnitelma)""".replace("__STEP__", str(TER_Z - FLOOR_TOP))
 if VE2:
     NOTES_LATTIA += "\n- Pituuspalkki lasiseinän alle (y 1046)"
 if TER_CUT:
     NOTES_LATTIA += ("\n- Katkaistun terassin kohdalla kansilaudoitus suoraan betonilaatan päälle"
                      "\n  (yläpinta +0.028, sama kuin keittiön lattia)")
 if VE == "2B":
-    NOTES_LATTIA += "\n- Terassi säilyy: lasiseinän sisäpuolelle korotettu taso +0.165, n. 840 x 510"
+    NOTES_LATTIA += "\n- Terassi säilyy: lasiseinän sisäpuolelle korotettu taso +0.122, n. 840 x 510"
 if not VE2:
     NOTES_SEINAT = """#SEINÄT
 - Pilarit liimapuu 115x115, omat anturat
@@ -496,8 +518,9 @@ else:
   aukko n. {round(GW_MOD)} x {round(GW_DOOR_TOP - FLOOR_TOP - 10)}, avautuu viereisen lasin eteen
 - Pääty: liukuvat lasiovet lattian päällä pilarien ulkopuolella välipalkista
   takanurkkaan (3 kiskoa, pilarit 150 sisempänä lattian reunasta), yläkisko
-  ylätukeen 48x98 (alapinta +2.008), kiinteä lasi ylätuen yläpuolella;
-  etummainen väli avoin
+  ylätukeen 48x98 (alapinta +2.008); etummainen väli avoin
+- Päätykolmio umpilaudoitettu ylätuen päällä (runko 48x98 k600
+  lappeellaan, rimat k600, peiterimalauta; ylätuki koko leveydelle)
 - Lasiseinän edessä avoin katos (etulattia +0.028)"""
 NOTES = NOTES_PURKU + "\n" + NOTES_LATTIA + "\n" + NOTES_SEINAT + """
 #KATTO 22,5° (harja nykyisen harjan linjassa)
@@ -597,7 +620,7 @@ else:
         v1.text("terassi katkaistu, kansi betonin päälle", (WALL_J + SLAB_X1) / 2, 1330, h=TH * 0.6,
                 layer="K-DEMO", align=TA.MIDDLE_CENTER)
     else:
-        v1.text("terassi +0.165 säilyy", (WALL_J + SLAB_X1) / 2, 1330, h=TH * 0.6, layer="K-EXIST",
+        v1.text(f"terassi +{TER_Z / 1000:.3f} säilyy", (WALL_J + SLAB_X1) / 2, 1330, h=TH * 0.6, layer="K-EXIST",
                 align=TA.MIDDLE_CENTER)
 v1.text("takaseinä umpi koko korkeudelta, pääty lasitettu", 8300, PR - 450, layer="K-WALL",
         align=TA.BOTTOM_CENTER)
@@ -672,7 +695,7 @@ if TER_CUT:                                                     # katkaistun ter
     v2.text("kansi betonin päälle +0.028", (WALL_J + SLAB_X1) / 2, TSLAB_Y1 + 120, h=TH * 0.6,
             layer="K-DECK", align=TA.BOTTOM_CENTER)
 elif VE2:
-    v2.text("terassi +0.165 säilyy", (WALL_J + SLAB_X1) / 2, TSLAB_Y1 + 120, h=TH * 0.6,
+    v2.text(f"terassi +{TER_Z / 1000:.3f} säilyy", (WALL_J + SLAB_X1) / 2, TSLAB_Y1 + 120, h=TH * 0.6,
             layer="K-EXIST", align=TA.BOTTOM_CENTER)
 if VE2:
     v2.text("pituuspalkki lasiseinän alle", 7900, GW_Y + 80, h=TH * 0.7, layer="K-FRAME", align=TA.BOTTOM_CENTER)
@@ -746,11 +769,21 @@ under = lambda y: ktop(y) - ROOF_BUILD                       # vasojen alapinta 
 if not VE2:                                                   # VE1: etummainen väli lasitettu kokonaan
     glass_elev(v3, PY_END[0] + P / 2, PY_END[1] - P / 2, under(PY_END[0] + P / 2), under(PY_END[1] - P / 2),
                z0=FLOOR_TOP)
-for a, b in zip(PY_END, PY_END[1:]):                           # kiinteä lasi ylätuen yläpuolella
-    if b - P / 2 > GD_Y0 + 1:
-        a_ = max(a + P / 2, GD_Y0)
-        glass_elev(v3, a_, b - P / 2, under(a_), under(b - P / 2), z0=GD_HDR[1])
-v3.rect(GD_Y0, GD_HDR[0], GD_Y1, GD_HDR[1], "K-BEAM")          # ylätuki
+if VE2:                                                        # päätykolmio umpilaudoitettu ylätuen yläpuolella
+    tri_top = kolmio_top(under)
+    ys = kolmio_pts()
+    v3.pl([(TRI_Y0, GD_HDR[1])] + [(y, tri_top(y)) for y in ys] + [(TRI_Y1, GD_HDR[1])], "K-CLAD", closed=True)
+    y = TRI_Y0 + BOARD_V
+    while y < TRI_Y1 - 20:
+        v3.line((y, GD_HDR[1]), (y, tri_top(y)), "K-CLAD")
+        y += BOARD_V
+    v3.text("umpilaudoitus", (PU2 + YC) / 2, GD_HDR[1] + 80, h=TH * 0.7, layer="K-CLAD", align=TA.BOTTOM_CENTER)
+else:
+    for a, b in zip(PY_END, PY_END[1:]):                       # kiinteä lasi ylätuen yläpuolella
+        if b - P / 2 > GD_Y0 + 1:
+            a_ = max(a + P / 2, GD_Y0)
+            glass_elev(v3, a_, b - P / 2, under(a_), under(b - P / 2), z0=GD_HDR[1])
+v3.rect(TRI_Y0 if VE2 else GD_Y0, GD_HDR[0], GD_Y1, GD_HDR[1], "K-BEAM")   # ylätuki
 _w = (GD_Y1 - GD_Y0) / GD_N
 for k in range(GD_N):                                          # liukuovet edessä, pilarit takana
     glass_elev(v3, GD_Y0 + k * _w, GD_Y0 + (k + 1) * _w, GD_TOP, GD_TOP, z0=FLOOR_TOP + 10)
@@ -770,7 +803,8 @@ v3.level(-1700, K_RIDGE, f"+{K_RIDGE / 1000:.3f}".replace(".", ","), 700)
 v3.level(-1700, MAIN_RIDGE, "N+3,300", 700)
 v3.level(-1700, round(EDGE_BOT), f"+{EDGE_BOT / 1000:.3f}".replace(".", ",") + " reunapalkin alapinta", 700)
 v3.text("valokate 22,5°", 600, ktop(600) + 120, rot=22.5, layer="K-ROOF")
-v3.text("lasitus koko korkeudelle", YC, 1100, layer="K-GLASS", align=TA.BOTTOM_CENTER)
+if not VE2:
+    v3.text("lasitus koko korkeudelle", YC, 1100, layer="K-GLASS", align=TA.BOTTOM_CENTER)
 if VE2:
     v3.text("avoin", (PF + PU1) / 2, 500, h=TH * 0.8, layer="K-TEXT", align=TA.BOTTOM_CENTER)
 v3.chain_h(PY_END, 0, -800)
@@ -792,8 +826,8 @@ v4.pl([(-600, 2140), (-600, MAIN_RIDGE), (6000, MAIN_RIDGE), (6000, 3110), (6410
       "K-EXIST")
 v4.text("SAUNA (olemassa oleva, ks. sauna_julkisivut_1-50)", 2700, 1000, layer="K-EXIST",
         align=TA.MIDDLE_CENTER)
-v4.rect(2630, FLOOR_TOP, SLAB_X1, 165, "K-EXIST")                # kuisti ja J-päädyn terassi taustalla
-v4.rect(STRIP_X0, 0, 2630, 165, "K-FLOOR")
+v4.rect(2630, FLOOR_TOP, SLAB_X1, TER_Z, "K-EXIST")                # kuisti ja J-päädyn terassi taustalla
+v4.rect(STRIP_X0, 0, 2630, TER_Z, "K-FLOOR")
 v4.rect(STRIP_X0, FLOOR_BOT, KX1, FLOOR_TOP, "K-FLOOR")
 v4.line((STRIP_X0, 0), (KX1, 0), "K-FLOOR")
 eave = ktop(EAVE_Y0)
@@ -807,7 +841,7 @@ if not VE2:
     for i, (a, b) in enumerate(zip(PX, PX[1:])):
         if i != DOOR_BAY:
             glass_elev(v4, a + P / 2, b - P / 2, EDGE_BOT, EDGE_BOT, z0=FLOOR_TOP)
-    glass_elev(v4, GAP_X0, X_IN - P / 2, EDGE_BOT, EDGE_BOT, z0=165)       # kiinteä lasi terassin päällä
+    glass_elev(v4, GAP_X0, X_IN - P / 2, EDGE_BOT, EDGE_BOT, z0=TER_Z)       # kiinteä lasi terassin päällä
     # liukuovi (ovilehti pilarien edessä, yläkisko reunapalkin alapinnassa)
     a, b = PX[DOOR_BAY] + P / 2 - 30, PX[DOOR_BAY + 1] - P / 2 + 30
     DOOR_TOP = EDGE_BOT - 60
@@ -818,7 +852,7 @@ if not VE2:
     v4.dim_v(a, FLOOR_TOP + 10, DOOR_TOP, a - 250, f"{round(DOOR_TOP - FLOOR_TOP - 10)}")
 else:
     # lasiseinä taustalla välipalkin linjassa: näkyvä osa reunapalkin alapintaan, yläosa katkoviivalla
-    gz0 = 165 if not TER_CUT else 28
+    gz0 = TER_Z if not TER_CUT else 28
     top = min(PURL_BOT, EDGE_BOT)
     v4.rect(WALL_J, gz0, WALL_J + MUL, top, "K-GLASS")
     for i, (a, b) in enumerate(GW_MODS):
@@ -872,7 +906,7 @@ title("5  JULKISIVU TAKASIVULTA 1:50", 750, 7700, "takaseinä umpi koko korkeude
 finish_sheet(3, "Julkisivut etu- ja takasivulta")
 
 # ================================================================ ARKKI 4 PERUSTUSSUUNNITELMA
-# Pohja on valmis routaeristetty sorapatja (sora + XPS 100 + murske 150, murskepinta noin -0.300).
+# Pohja on valmis routaeristetty sorapatja (sora + XPS 100 + murske 150, murskepinta -0.220, mitattu 11.12.).
 # Pilarit U-muotoisella teräsbetonisella anturapalkilla murskeen päällä, lattian välituet harkoilla.
 
 start_sheet()
@@ -936,9 +970,20 @@ K20 = SCALE / 20
 LBL = 1.5 * TH / K20                                        # tekstirivin väli paikallisina mm:nä
 
 
-def levels(v, u, items):
-    for z, lab in items:
-        v.level(u, z, lab.replace(".", ","), 380)
+def levels(v, u, items, length=380):
+    """Tasomerkit: viiva u .. u+length, teksti viivan vasemmalla puolella; lähekkäisten tasojen
+    tekstit porrastetaan alaspäin ja yhdistetään viivaan lyhyellä johteella."""
+    h = TH / v.k
+    prev = None
+    for i, (z, lab) in enumerate(sorted(items, key=lambda t: -t[0])):
+        zt = z if prev is None else min(z, prev - h - 25)
+        prev = zt
+        v.line((u, z), (u + length, z), "K-LEVEL")
+        tip = u + length * (0.4 if i % 2 else 0.75)
+        v.pl([(tip, z), (tip - 50, z + 110), (tip + 50, z + 110)], "K-LEVEL", closed=True)
+        if zt != z:
+            v.line((u - 25, zt), (u, z), "K-LEVEL")
+        v.text(lab.replace(".", ","), u - 30, zt - h / 2, layer="K-LEVEL", align=TA.BOTTOM_RIGHT)
 
 
 def side_text(v, u, z, lines):
@@ -965,7 +1010,7 @@ def conc(v, pts):
 
 
 # 7 T-anturapalkki takalinjalla pilarin kohdalla (u = y - pilarilinja, ulos +)
-v7 = ViewS(14900, 11900, K20)
+v7 = ViewS(15800, 11900, K20)
 w7 = AJ / 2 + 250
 VO = P / 2                                                     # varren ulkopinta = seinän ulkopinta
 base_layers(v7, w7)
@@ -1009,7 +1054,7 @@ levels(v7, -w7 - 420, [(FLOOR_TOP, f"{FLOOR_TOP / 1000:+.3f} lattia"), (Z_AP1, f
 title("7  T-ANTURAPALKKI AP, TAKALINJA 1:20", 12500, 13900, "pilarin kohdalla; jalka keskeisesti, varsi seinän tasossa")
 
 # 8 lattian anturaharkko (upotettu) + säädettävä teräsjalka
-v8 = ViewS(14900, 7650, K20)
+v8 = ViewS(15800, 7650, K20)
 w8 = HB / 2 + 300
 base_layers(v8, w8)
 murske(v8, [(-w8, -HB / 2, Z_XPS, Z_M), (HB / 2, w8, Z_XPS, Z_M), (-HB / 2, -30, Z_H1, Z_M), (30, HB / 2, Z_H1, Z_M)])

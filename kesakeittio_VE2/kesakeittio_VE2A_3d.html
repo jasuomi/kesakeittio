@@ -59,7 +59,7 @@
 <aside class="panel" id="panel">
   <div class="head">
     <h1>Kesäkeittiö VE2A</h1>
-    <p class="sub">Lasiseinä välipalkin linjassa, edessä avoin katos · luonnos 26.11.2026</p>
+    <p class="sub">Lasiseinä välipalkin linjassa, edessä avoin katos · luonnos 11.12.2026</p>
     <button id="collapse" aria-label="Pienennä paneeli" title="Pienennä">–</button>
   </div>
   <div>
@@ -98,7 +98,7 @@
         <label><input type="checkbox" data-g="rearframe" id="g-rearframe" checked> Takaseinän runko ja vaneri</label>
       </fieldset>
       <fieldset><legend>Seinät</legend>
-        <label><input type="checkbox" data-g="clad" id="g-clad" checked> Takaseinän verhous</label>
+        <label><input type="checkbox" data-g="clad" id="g-clad" checked> Verhous (takaseinä, päätykolmio)</label>
         <label><input type="checkbox" data-g="glazing" id="g-glazing" checked> Lasitukset ja liukuovi</label>
       </fieldset>
       <fieldset><legend>Lattia</legend>
@@ -113,7 +113,7 @@
     <dl>
       <dt>Lattia</dt><dd>+0.028 (runko laatan tasossa)</dd>
       <dt>Pituus päätyseinästä</dt><dd>4000</dd>
-      <dt>Leveys</dt><dd>5625</dd>
+      <dt>Leveys</dt><dd>4955</dd>
       <dt>Porraskaista</dt><dd>5 × 120 = 625</dd>
       <dt>Katto</dt><dd>22,5° · +3.130</dd>
       <dt>Reunapalkin alla</dt><dd>1980 lattiasta</dd>
@@ -141,8 +141,9 @@
   // ---------------------------------------------------------------- mitoitus (mm, kuten piirroksissa)
   const VE = '2', VE2 = VE !== '1';
   const TAN = Math.tan(22.5 * Math.PI / 180), COS = Math.cos(22.5 * Math.PI / 180);
-  const SLAB_X1 = 6302, KX1 = 5465 + 4000, WALL_J = 5465, LOG_END = 5630;
-  const FY0 = -690, FY1 = 4265, TERR_Y = -65, TSLAB_Y1 = 1600, STRIP_X0 = 2430;
+  const SLAB_X1 = 6305, KX1 = 5465 + 4000, WALL_J = 5465, LOG_END = 5630;
+  const FY0 = -690, FY1 = 4265, TERR_Y = -65, TSLAB_Y1 = 1675, STRIP_X0 = 2430;
+  const TER_Z = 122, Z_M = -220, Z_J0 = Z_M - 150, Z_J1 = Z_J0 + 100;   // mitattu 11.12.: kuisti +0.122, murske -0.220
   const P2 = 57.5, PF = -65 + P2, PR = 4265 - P2, YC = 2100;
   const PU1 = (PF + YC) / 2, PU2 = (PR + YC) / 2;
   const PY_END = [PF, PU1, YC, PU2, PR];
@@ -258,7 +259,7 @@
 
   // ---------------------------------------------------------------- maasto
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), mat.ground);
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.3; ground.receiveShadow = true;
+  ground.rotation.x = -Math.PI / 2; ground.position.y = Z_M / 1000; ground.receiveShadow = true;
   scene.add(ground);
   const gravel = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.gravel);
   gravel.rotation.x = -Math.PI / 2; gravel.position.set(8.3, -0.298, -1.4); gravel.receiveShadow = true;
@@ -266,8 +267,8 @@
 
   // ---------------------------------------------------------------- nykyinen rakennus
   const E = groups.exist;
-  box(E, -65, 5465, -65, 4265, -300, 0, mat.slab);
-  box(E, 5465, SLAB_X1, -65, TSLAB_Y1, -300, 0, mat.slab);
+  box(E, -65, 5465, -65, 4265, Z_M, 0, mat.slab);
+  box(E, 5465, SLAB_X1, -65, TSLAB_Y1, Z_M, 0, mat.slab);
   for (let k = 0; k < 20; k++) {
     const zx = 56 + 112 * k, zy = 112 + 112 * k;
     logX(E, 4200, -230, 5630, zx);                     // E
@@ -287,18 +288,18 @@
   box(E, 710, 1670, -100, -95, 1050, 1980, mat.glass);
   box(E, 5470, 5490, 2150, 3320, 907, 2094, mat.trim);
   box(E, 5490, 5495, 2255, 3215, 1068, 1980, mat.glass);
-  box(E, 3200, 3990, 1270, 1280, 165, 2050, mat.stain);
+  box(E, 3200, 3990, 1270, 1280, TER_Z, 2050, mat.stain);
   box(E, 4200, 5160, 1265, 1280, 970, 1900, mat.trim);
-  box(E, 2320, 2330, 420, 1230, 165, 2050, mat.stain);
+  box(E, 2320, 2330, 420, 1230, TER_Z, 2050, mat.stain);
   // terassi ja kuistin pilarit
-  box(E, 2630, 6305, -65, 0, 0, 165, mat.deck);                       // terassin uloke purettu, kuisti säilyy
-  if (!VE2) box(E, 5465, 6305, 0, 1600, 0, 165, mat.deck);
+  box(E, 2630, 6305, -65, 0, 0, TER_Z, mat.deck);                       // terassin uloke purettu, kuisti säilyy
+  if (!VE2) box(E, 5465, 6305, 0, TSLAB_Y1, 0, TER_Z, mat.deck);
   else {
-    box(E, 5465, 6305, 0, GW_Y - 45, 0, 165, mat.deck);
-    box(groups.terKeep, 5465, 6305, GW_Y - 45, 1600, 0, 165, mat.deck);          // VE2B: terassi säilyy
+    box(E, 5465, 6305, 0, GW_Y - 45, 0, TER_Z, mat.deck);
+    box(groups.terKeep, 5465, 6305, GW_Y - 45, TSLAB_Y1, 0, TER_Z, mat.deck);          // VE2B: terassi säilyy
   }
-  box(E, 2630, 5465, 0, 1290, 0, 165, mat.deck);
-  [4110, 5400].forEach(x => box(E, x - 55, x + 55, -55, 55, 165, 1900, mat.stain));
+  box(E, 2630, 5465, 0, 1290, 0, TER_Z, mat.deck);
+  [4110, 5400].forEach(x => box(E, x - 55, x + 55, -55, 55, TER_Z, 1900, mat.stain));
   box(E, 2195, 2605, 1530, 2600, 2800, 4030, mat.chimney);
   box(E, 2155, 2645, 1490, 2640, 4030, 4110, mat.chimney);
 
@@ -342,24 +343,24 @@
     }
   }
   for (let x = STRIP_X0 + 24; x < SLAB_X1; x += 500) box(F, x - 24, x + 24, FY0 + 96, TERR_Y - 96, -123, 0, mat.frame);
-  // perustukset: T-anturapalkki (U), jalka 600x100 eristeen päällä murskeen alla (-450..-350), näkyvä varsi
-  // 220x220 (-350..-130) lattian reunan sisäpuolella (takalinjalla seinän tasossa); harkot 400x400x100 + teräsjalat
+  // perustukset: T-anturapalkki (U), jalka 600x100 eristeen päällä murskeen alla (murskeen alla), näkyvä varsi
+  // 220 leveä (-130 asti) lattian reunan sisäpuolella (takalinjalla seinän tasossa); harkot 400x400x100 + teräsjalat
   const FT = groups.foot, AB = 600, AV = 220, FX0 = SLAB_X1 + 10, RX0_ = WALL_J + 10, GX1 = X_OUT + AB / 2;
   const GXV = X_OUT + AV / 2;
-  box(FT, FX0, GX1, PF - AB / 2, PF + AB / 2, -450, -350, mat.foot);                      // jalat
-  box(FT, RX0_, GX1, PR - AB / 2, PR + AB / 2, -450, -350, mat.foot);
-  box(FT, X_OUT - AB / 2, GX1, PF + AB / 2, PR - AB / 2, -450, -350, mat.foot);
-  box(FT, FX0, GXV, PF - AV / 2, PF + AV / 2, -350, -130, mat.foot);                      // varret
-  box(FT, RX0_, GXV, FY1 - AV, FY1, -350, -130, mat.foot);
-  box(FT, X_OUT - AV / 2, GXV, PF + AV / 2, FY1 - AV, -350, -130, mat.foot);
+  box(FT, FX0, GX1, PF - AB / 2, PF + AB / 2, Z_J0, Z_J1, mat.foot);                      // jalat
+  box(FT, RX0_, GX1, PR - AB / 2, PR + AB / 2, Z_J0, Z_J1, mat.foot);
+  box(FT, X_OUT - AB / 2, GX1, PF + AB / 2, PR - AB / 2, Z_J0, Z_J1, mat.foot);
+  box(FT, FX0, GXV, PF - AV / 2, PF + AV / 2, Z_J1, -130, mat.foot);                      // varret
+  box(FT, RX0_, GXV, FY1 - AV, FY1, Z_J1, -130, mat.foot);
+  box(FT, X_OUT - AV / 2, GXV, PF + AV / 2, FY1 - AV, Z_J1, -130, mat.foot);
   const onBeam = (x, y) => (Math.abs(y - PF) < AB / 2 && x > FX0) || (Math.abs(y - PR) < AB / 2 && x > RX0_) ||
     (Math.abs(x - X_OUT) < AB / 2 + 60 && y >= PF - AB / 2 && y <= PR + AB / 2);
   const done = [];
   const footAt = (x, y) => {
     if (onBeam(x, y) || done.some(([a, b]) => Math.hypot(a - x, b - y) < 50)) return;
     done.push([x, y]);
-    box(FT, x - 200, x + 200, y - 200, y + 200, -450, -350, mat.foot);                   // harkko murskeen alla
-    box(FT, x - 20, x + 20, y - 20, y + 20, -350, -129, mat.steel);                      // säädettävä teräsjalka
+    box(FT, x - 200, x + 200, y - 200, y + 200, Z_J0, Z_J1, mat.foot);                   // harkko murskeen alla
+    box(FT, x - 20, x + 20, y - 20, y + 20, Z_J1, -129, mat.steel);                      // säädettävä teräsjalka
   };
   PX.slice(1).forEach(x => LONG_Y.forEach(y => footAt(x, y)));
   [0, 1, 2, 3].map(i => STRIP_X0 + 120 + i * (X_IN - STRIP_X0 - 120) / 3).forEach(x => footAt(x, LONG_Y[0]));
@@ -422,13 +423,27 @@
   const gy0 = (VE2 ? PU1 : PF) - P2, gy1 = FY1 - 25, gx0 = X_OUT + P2;
   for (let i = 0; i < 4; i++) {
     const a = PY_END[i] + P2, b = PY_END[i + 1] - P2;
-    if (VE2 && i === 0) continue;
+    if (VE2) continue;                                                           // VE2: päätykolmio umpilaudoitettu
     const z0 = (!VE2 && i === 0) ? 28 : hdr1;
     prismX(W, [[a, z0 + GF], [b, z0 + GF], [b, under(b) - GF], [a, under(a) - GF]], X_OUT - 6, X_OUT + 6, mat.pane).castShadow = false;
     box(W, X_OUT - 30, X_OUT + 30, a, b, z0, z0 + GF, mat.stain);
     slopeBox(W, X_OUT - 30, X_OUT + 30, a, b, under, GF, mat.stain);
   }
-  box(W, gx0, gx0 + 48, gy0, gy1, hdr0, hdr1, mat.stain);                       // ylätuki
+  box(W, gx0, gx0 + 48, VE2 ? PF + 24 : gy0, gy1, hdr0, hdr1, mat.stain);     // ylätuki (VE2: koko leveydelle)
+  if (VE2) {
+    // päätykolmio (11.12.): runko 48x98 lappeellaan + naulausrimat + peiterimalaudoitus (ei vaneria), palkit läpi
+    const TT = 48 + 22 + 22, ty0 = PF + 24, ty1 = PR - 24;
+    const bms = [[PU1, 45], [YC, 45], [PU2, 45]];
+    const triTop = y => { for (const [yb, hw] of bms) if (Math.abs(y - yb) < hw) return beamTop(yb) - 225; return under(y); };
+    const cuts = [ty0]; bms.forEach(([yb, hw]) => cuts.push(yb - hw, yb + hw)); cuts.push(ty1);
+    for (let i = 0; i < cuts.length - 1; i++) {
+      const a = cuts[i], b = cuts[i + 1];
+      if (i % 2 === 0) prismX(CL, [[a, hdr1], [b, hdr1], [b, under(b)], [a, under(a)]], gx0, gx0 + TT - 12, mat.stain);
+      else box(CL, gx0, gx0 + TT - 12, a, b, hdr1, triTop((a + b) / 2), mat.stain);
+    }
+    for (let y = ty0 + 120; y < ty1 - 20; y += 120)                           // peiterimat
+      box(CL, gx0 + TT - 12, gx0 + TT, y - 15, y + 15, hdr1, Math.min(triTop(y - 15), triTop(y + 15)) - 5, mat.stain);
+  }
   box(W, gx0 + 10, KX1 - 15, gy0, gy1, 28, 40, mat.steel);                      // alakisko
   box(W, gx0 + 10, gx0 + 48, gy0, gy1, gdTop, hdr0, mat.steel);                // yläkisko
   const gw = (gy1 - gy0) / 4;
@@ -466,8 +481,8 @@
   } else {
     for (let i = 1; i < 3; i++) pane(PX[i] + P2, PX[i + 1] - P2, PF, 28, edgeBot);
     // kiinteä lasi rakennuksen nurkan ja 1. pilarin välissä terassin päällä
-    box(RF, LOG_END, LOG_END + 50, PF - P2, PF + P2, 165, edgeBot, mat.stain);
-    pane(LOG_END + 50, X_IN - P2, PF, 165, edgeBot);
+    box(RF, LOG_END, LOG_END + 50, PF - P2, PF + P2, TER_Z, edgeBot, mat.stain);
+    pane(LOG_END + 50, X_IN - P2, PF, TER_Z, edgeBot);
     // liukuovi 1. pilariväliin: ovilehti ulkopuolisella kiskolla, avautuu viereisen lasin eteen
     const da = PX[0] + P2 - 30, db = PX[1] - P2 + 30, dy = PF - P2 - 70, doorTop = edgeBot - 60;
     box(W, da - 40, db + (db - da) + 155, dy - 25, PF - P2, doorTop, edgeBot, mat.steel);

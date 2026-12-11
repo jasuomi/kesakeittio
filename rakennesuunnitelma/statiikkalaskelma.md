@@ -1,8 +1,8 @@
 # Statiikkalaskelma – kesäkeittiö VE2A (luonnos)
 
-Laadittu 26.11.2026 skriptillä `skriptit/statiikka.py`. Laskelma perustuu eurokoodeihin (SFS-EN 1990, 1991-1-1/-3/-4, 1995-1-1, 1993-1-1/-8, 1997-1) ja Suomen kansallisiin liitteisiin. **Lähtötiedoissa on oletuksia** (ks. rakenneselostus), joten laskelma on luonnos, joka tarkistetaan ja hyväksytetään pätevällä rakennesuunnittelijalla.
+Laadittu 11.12.2026 skriptillä `skriptit/statiikka.py`. Laskelma perustuu eurokoodeihin (SFS-EN 1990, 1991-1-1/-3/-4, 1995-1-1, 1993-1-1/-8, 1997-1) ja Suomen kansallisiin liitteisiin. **Lähtötiedoissa on oletuksia** (ks. rakenneselostus), joten laskelma on luonnos, joka tarkistetaan ja hyväksytetään pätevällä rakennesuunnittelijalla.
 
-Vaihtoehto VE2A: lasiseinä välipalkin alla (y 1046), edessä avoin katos, etureunassa 3 pilaria (jako 1374), terassi katkaistu lasiseinän kohdalta.
+Vaihtoehto VE2A: lasiseinä välipalkin alla (y 1046), edessä avoin katos, etureunassa 3 pilaria (jako 1372), terassi katkaistu lasiseinän kohdalta.
 
 ## 1 Kuormat
 
@@ -85,7 +85,7 @@ VE2: lasiseinä on välipalkin alla. Lasiseinän yläliitokseen tarvitaan liikev
 
 Palkki on yhtenäinen x 5700…9917, tuet pilareilla; alkupää (x 5700) ei ole pystysuunnassa tuettu (nurkkalevy siirtää vain vaakavoimia). Vasa x = 5674 tukeutuu hirsien päihin.
 
-**Takareuna**, pilarijako 966:
+**Takareuna**, pilarijako 965:
 
 - takareunapalkki, taivutus: 11.8 / 14.3 MPa = **83 %** OK (M_Ed = 1.43 kNm)
 - takareunapalkki, leikkaus: 1.84 / 2.29 MPa = **80 %** OK (V_Ed = 4.84 kN)
@@ -93,12 +93,12 @@ Palkki on yhtenäinen x 5700…9917, tuet pilareilla; alkupää (x 5700) ei ole 
 - takareunapalkki, taipuma w_fin: 0.40 / 3.22 mm = **12 %** OK (raja L/300)
 - takareunapalkki, lumen taipuma lasituksen/oven yläpuolella: 0.29 / 1.93 mm = **15 %** OK (raja min(L/500; 5 mm))
 
-**Etureuna**, pilarijako 1374:
+**Etureuna**, pilarijako 1372:
 
 - etureunapalkki, taivutus: 11.8 / 14.3 MPa = **83 %** OK (M_Ed = 1.43 kNm)
 - etureunapalkki, leikkaus: 1.96 / 2.29 MPa = **86 %** OK (V_Ed = 5.16 kN)
 - etureunapalkki, tukipaine pilarin päällä: 1.10 / 1.43 MPa = **77 %** OK (R = 7.6 kN)
-- etureunapalkki, taipuma w_fin: 1.83 / 4.58 mm = **40 %** OK (raja L/300)
+- etureunapalkki, taipuma w_fin: 1.82 / 4.58 mm = **40 %** OK (raja L/300)
 
 ## 6 Pilarit liimapuu GL30c 115x115
 
@@ -106,12 +106,12 @@ Pilarit nivelelliset molemmista päistä, nurjahduspituus = pilarin pituus (alap
 
 | pilari | L mm | λ_rel | k_c | N_Ed kN (a) | tuulen lev. mm | M_Ed kNm | käyttöaste | nosto N_Ed kN |
 |---|---|---|---|---|---|---|---|---|
-| takareuna x 6360 | 2108 | 0.96 | 0.80 | 3.9 | 966 | 0.53 | 10 % | 1.3 |
-| takareuna x 7326 | 2108 | 0.96 | 0.80 | 5.3 | 966 | 0.53 | 10 % | 1.7 |
-| takareuna x 8292 | 2108 | 0.96 | 0.80 | 5.1 | 966 | 0.53 | 10 % | 0.9 |
-| takareuna x 9258 | 2108 | 0.96 | 0.80 | 7.0 | 1493 | 0.81 | 16 % | 2.3 |
-| etureuna x 6510 | 2108 | 0.96 | 0.80 | 5.9 | 209 | 0.11 | 5 % | 1.9 |
-| etureuna x 7884 | 2108 | 0.96 | 0.80 | 7.6 | 209 | 0.11 | 6 % | 1.9 |
+| takareuna x 6362 | 2108 | 0.96 | 0.80 | 3.9 | 965 | 0.53 | 10 % | 1.3 |
+| takareuna x 7328 | 2108 | 0.96 | 0.80 | 5.3 | 965 | 0.53 | 10 % | 1.7 |
+| takareuna x 8292 | 2108 | 0.96 | 0.80 | 5.1 | 965 | 0.53 | 10 % | 0.9 |
+| takareuna x 9258 | 2108 | 0.96 | 0.80 | 7.0 | 1492 | 0.81 | 16 % | 2.3 |
+| etureuna x 6512 | 2108 | 0.96 | 0.80 | 5.9 | 209 | 0.11 | 5 % | 1.9 |
+| etureuna x 7885 | 2108 | 0.96 | 0.80 | 7.6 | 209 | 0.11 | 6 % | 1.9 |
 | etureuna x 9258 | 2108 | 0.96 | 0.80 | 7.3 | 209 | 0.11 | 5 % | 2.4 |
 | pääty y 1046 (välipalkki) | 2442 | 1.12 | 0.67 | 12.7 | 527 | 0.39 | 13 % | 2.2 |
 | pääty y 2100 (harjapalkki) | 2879 | 1.31 | 0.52 | 9.8 | 1054 | 1.07 | 23 % | 2.1 |
@@ -128,7 +128,7 @@ Kantamaton karmitolppa, jänne lattiasta välipalkin alapintaan L = 2314, kuormi
 
 ## 6c Päädyn liukuovien ylätuki 48x98 C24
 
-Päätypilarit on siirretty 150 mm sisemmäs lattian reunasta, jotta liukuovet ja niiden alakisko mahtuvat lattialle pilarien ulkopuolelle. Ylätuki on pilarien ulkopinnassa reunapalkkien tasolla (alapinta +2.008) ja kantaa yläkiskon sekä tuulen ovien yläosasta ja kiinteästä lasista (kuormitusleveys 1.19 m), jänne pilarien välissä 939. Ovilehtien paino alakiskolle (lattia).
+Päätypilarit on siirretty 150 mm sisemmäs lattian reunasta, jotta liukuovet ja niiden alakisko mahtuvat lattialle pilarien ulkopuolelle. Ylätuki on pilarien ulkopinnassa reunapalkkien tasolla (alapinta +2.008) ja kantaa yläkiskon sekä tuulen ovien yläosasta ja kiinteästä lasista (kuormitusleveys 1.19 m), jänne pilarien välissä 939. Ovilehtien paino alakiskolle (lattia). Ylätuki jatkuu myös etummaiseen (avoimeen) väliin ja toimii **umpilaudoitetun päätykolmion** alajuoksuna (muutettu 11.12.2026, ennen kiinteä lasi). Kolmion runko 48x98 C24 k600 lappeellaan pilarien ulkopinnan tasossa (tolppien jänne enintään 868 mm, tuulen taivutusjännitys 1.5 MPa), vaakasuorat naulausrimat 22x100 k600 (alin ylätuen kyljessä) ja peiterimalaudoitus; ei vaneria (tilaajan valinta 11.12.). Kolmion paino (n. 0,25 kN/m²) on ylätuelle ja pilareille merkityksetön.
 
 - päädyn ylätuki, taivutus tuulesta: 3.42 / 19.4 MPa = **18 %** OK (M_Ed = 0.13 kNm)
 - päädyn ylätuki, taipuma tuulesta (yläkisko): 0.79 / 1.88 mm = **42 %** OK (raja min(L/500; 3 mm))
@@ -149,6 +149,8 @@ Päädyn vetotangot ø12 (M12, lujuus 4.6, A_s = 84,3 mm²) kahdessa uloimmassa 
 
 - vetotangon veto: 5.78 / 24.3 kN = **24 %** OK
   - Vetotangon pystykomponentti pilarin alapäähän: nosto/puristus ±5.2 kN (lisätään pilarin ankkurointiin ja perustukseen).
+**Päätykolmion vaikutus jäykistykseen** (peiterimalaudoitus rimoilla, ei vaneria, muutettu 11.12.): kolmio on ylätuen yläpuolella (+2.106 → vasojen alapinta), eli pilarien yläpäiden ja kattotason välissä. Päädyn vaakavoima tulee kattotasosta pilarien yläpäihin ja siirtyy perustukselle pilarien välissä, ylätuen alapuolella – siellä ovat liukuovet, joten **vetotangot tarvitaan edelleen**. Vanerilla jäykistetty kolmio sitoisi pilarien ja palkkien päät levyksi, mutta senkin kehävaikutus olisi vain n. 303 N/mm eli 12 % vetotankojen jäykkyydestä (2539 N/mm). Siksi vaneri jätetään pois: pelkkä laudoitus rimoilla ei ole jäykistävä levy, eikä kolmiota lasketa jäykistykseen. Rungon tolpat ja ylätuki sitovat kuitenkin sisempien pilarien yläpäät sivusuunnassa ylätuen yläpuolelta, ja kolmio poistaa lasin liikevaraongelman päädyn yläosasta. x-suuntaiseen jäykistykseen (takaseinä, kannakkeet) kolmio ei vaikuta.
+
 
 Takaseinä (rankarunko 48x98 k600 + havuvaneri 12 mm), pituus 3.73 m, naulaus 2,8x50 k100 levyn reunoilla (F_f,Rd ≈ 0.48 kN/naula, EN 1995-1-1 9.2.4.2 menetelmä A):
 
@@ -177,12 +179,12 @@ Takaseinä (rankarunko 48x98 k600 + havuvaneri 12 mm), pituus 3.73 m, naulaus 2,
 
 | pilari | puristus N_Ed kN | nosto N_Ed kN (sis. vetotangot) |
 |---|---|---|
-| takareuna x 6360 | 3.9 | 1.3 |
-| takareuna x 7326 | 5.3 | 1.7 |
+| takareuna x 6362 | 3.9 | 1.3 |
+| takareuna x 7328 | 5.3 | 1.7 |
 | takareuna x 8292 | 5.1 | 0.9 |
 | takareuna x 9258 | 7.0 | 7.6 |
-| etureuna x 6510 | 5.9 | 1.9 |
-| etureuna x 7884 | 7.6 | 1.9 |
+| etureuna x 6512 | 5.9 | 1.9 |
+| etureuna x 7885 | 7.6 | 1.9 |
 | etureuna x 9258 | 7.3 | 7.6 |
 | pääty y 1046 (välipalkki) | 12.7 | 7.4 |
 | pääty y 2100 (harjapalkki) | 9.8 | 2.1 |
@@ -214,29 +216,29 @@ Poikkipalkit 48x123 kyll. k500, jänne 958 (pituuspalkkien suurin väli 1054):
 - poikkipalkki, taivutus: 6.10 / 11.6 MPa = **53 %** OK (M_Ed = 0.74 kNm (q tai Q))
 - poikkipalkki, taipuma (ominais, välitön): 0.19 / 2.39 mm = **8 %** OK (raja L/400)
 
-Pituuspalkit 2x48x123 kyll., suurin kuormitusleveys 1054 mm. Tukilinjat: terassin kohdalla laatan pääty x 6302 + anturat x 7326, 8292, 9258; sen takana seinälinja J x 5465 + anturat x 6360, 7326, 8292, 9258.
+Pituuspalkit 2x48x123 kyll., suurin kuormitusleveys 1054 mm. Tukilinjat: terassin kohdalla laatan pääty x 6305 + anturat x 7328, 8292, 9258; sen takana seinälinja J x 5465 + anturat x 6362, 7328, 8292, 9258.
 
 - pituuspalkki, taivutus: 3.68 / 11.6 MPa = **32 %** OK (M_Ed = 0.89 kNm)
-- pituuspalkki, taipuma (ominais, välitön): 0.37 / 3.44 mm = **11 %** OK (raja L/400, L = 1374)
-- Pituuspalkin tukireaktio: välianturat 5.2 kN, laatan reunaan (K5) 2.0 kN, VE2 etureunan pilarianturat 7.3 kN.
+- pituuspalkki, taipuma (ominais, välitön): 0.37 / 3.43 mm = **11 %** OK (raja L/400, L = 1372)
+- Pituuspalkin tukireaktio: välianturat 5.2 kN, laatan reunaan (K5) 2.0 kN, VE2 etureunan pilarianturat 7.2 kN.
 
 ## 10 Perustukset
 
-Kesäkeittiön pohja on valmis routaeristetty sorapatja: sora, XPS 100 mm (Finnfoam), murske 0/32 150 mm, murskepinta ≈ -0.300. Syviä anturoita ei tehdä eikä eristettä rikota. Pilarit tukeutuvat yhtenäiseen teräsbetoniseen **T-anturapalkkiin** (U-muoto: etu-, pääty- ja takalinja): **jalka 600 x 100** suoraan eristeen päällä (murske poistetaan jalan kohdalta, muovikalvo väliin) ja jalan päällä **varsi 220 x 220** (yläpinta −0,130). Jalka on keskeisesti pilarilinjan alla ja peittyy 50 mm murskeella; näkyvä varsi on lattian reunan sisäpuolella (takalinjalla takaseinän ulkopinnan tasossa), joten perustus ei tule lattian reunan yli. Palkki jakaa kuorman eristeelle ja sen paino vastustaa tuulen nostoa; päädyn vetotankojen pystyvoimat kumoutuvat päätypalkissa. Etu- ja takalinjan pituuspalkit lepäävät varren päällä, muut pituuspalkit säädettävillä teräsjaloilla upotettujen harkkojen päällä. Yksittäiset matalat anturat eivät painollaan riittäisi nostoon (enintään 7.6 kN / pilari).
+Kesäkeittiön pohja on valmis routaeristetty sorapatja: sora, XPS 100 mm (Finnfoam), murske 0/32 150 mm, murskepinta ≈ -0.220. Syviä anturoita ei tehdä eikä eristettä rikota. Pilarit tukeutuvat yhtenäiseen teräsbetoniseen **T-anturapalkkiin** (U-muoto: etu-, pääty- ja takalinja): **jalka 600 x 100** suoraan eristeen päällä (murske poistetaan jalan kohdalta, muovikalvo väliin) ja jalan päällä **varsi 220 x 140** (yläpinta −0,130). Jalka on keskeisesti pilarilinjan alla ja peittyy 50 mm murskeella; näkyvä varsi on lattian reunan sisäpuolella (takalinjalla takaseinän ulkopinnan tasossa), joten perustus ei tule lattian reunan yli. Palkki jakaa kuorman eristeelle ja sen paino vastustaa tuulen nostoa; päädyn vetotankojen pystyvoimat kumoutuvat päätypalkissa. Etu- ja takalinjan pituuspalkit lepäävät varren päällä, muut pituuspalkit säädettävillä teräsjaloilla upotettujen harkkojen päällä. Yksittäiset matalat anturat eivät painollaan riittäisi nostoon (enintään 7.6 kN / pilari).
 
-Palkin paino 2.60 kN/m. Linjat (kulmapilarit päätylinjassa, pituudet jalan mukaan):
+Palkin paino 2.18 kN/m. Linjat (kulmapilarit päätylinjassa, pituudet jalan mukaan):
 
 | linja | pituus m | pilareita | N_Ed kN (sis. palkki, lattia) | keskim. pohjapaine kPa | nosto kN (katto) | 0,9 × paino kN |
 |---|---|---|---|---|---|---|
-| etulinja | 3.25 | 2 | 37.3 | 19 | 3.8 | 7.6 |
-| takalinja | 4.08 | 3 | 44.1 | 18 | 3.9 | 9.6 |
-| päätylinja | 4.82 | 5 | 79.4 | 27 | 11.2 | 11.3 |
+| etulinja | 3.24 | 2 | 35.7 | 18 | 3.8 | 6.4 |
+| takalinja | 4.08 | 3 | 42.1 | 17 | 3.9 | 8.0 |
+| päätylinja | 4.82 | 5 | 77.0 | 27 | 11.2 | 9.4 |
 
-- anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla): 34.7 / 90.0 kPa = **39 %** OK (XPS σ_Rd = 90 kPa (oletus))
-- anturapalkki, nosto koko U-palkille (0,9 × paino): 18.8 / 28.4 kN = **66 %** OK (katon nosto; vetotankojen voimat kumoutuvat palkissa)
-- anturapalkki, paikallinen nosto (paino 2.0 m matkalta): 2.40 / 4.68 kN = **51 %** OK
-- anturapalkki, pituussuuntainen taivutus (2 T12 varren yläosassa ja jalassa): 5.21 / 23.9 kNm = **22 %** OK (vetotankojen voimapari ±5.2 kN välillä 1054)
-- anturapalkin jalka, poikittainen taivutus (uloke 328 mm, T10 k200): 1.86 / 9.27 kNm/m = **20 %** OK (takalinja, varsi ulkoreunassa)
+- anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla): 33.9 / 90.0 kPa = **38 %** OK (XPS σ_Rd = 90 kPa (oletus))
+- anturapalkki, nosto koko U-palkille (0,9 × paino): 18.8 / 23.8 kN = **79 %** OK (katon nosto; vetotankojen voimat kumoutuvat palkissa)
+- anturapalkki, paikallinen nosto (paino 2.0 m matkalta): 2.40 / 3.92 kN = **61 %** OK
+- anturapalkki, pituussuuntainen taivutus (2 T12 varren yläosassa ja jalassa): 5.08 / 16.8 kNm = **30 %** OK (vetotankojen voimapari ±5.2 kN välillä 1054)
+- anturapalkin jalka, poikittainen taivutus (uloke 328 mm, T10 k200): 1.82 / 9.27 kNm/m = **20 %** OK (takalinja, varsi ulkoreunassa)
   - Raudoitus: varren yläosassa 2 T12, jalan alapinnassa 2 T12 pituussuuntaan ja T10 k200 poikittain, hakaset T8 k300 varresta jalkaan; kulmissa ja jatkoksissa limitys 600; betoni C25/30, peite 35. Pilarikengät kemiallisin ankkurein M12 (takalinjalla ankkurit palkin suuntaisesti, reunaetäisyys ≥ 55 mm, tai valuun asennettavat kierretangot). Etulinjan pää 10 mm irti terassilaatan päädystä; 1. etupilari 150 mm sisempänä, jotta ankkureille jää reunaetäisyyttä palkin päähän.
 
 **Lattian anturaharkot 400 x 400 x 100** upotettuina suoraan eristeen päälle (murske poistetaan harkon kohdalta, 50 mm murskeen alla, eivät näy), päällä säädettävä teräsjalka pituuspalkkiin:
@@ -275,12 +277,12 @@ Sorapatja ja routaeriste ulottuvat tilaajan tiedon mukaan riittävän kauas rake
 | R2 | etureunapalkki, leikkaus | 86 % | OK |
 | R3 | etureunapalkki, tukipaine pilarin päällä | 77 % | OK |
 | R4 | etureunapalkki, taipuma w_fin | 40 % | OK |
-| C1 | pilari takareuna x 6360, puristus + taivutus | 10 % | OK |
-| C1 | pilari takareuna x 7326, puristus + taivutus | 10 % | OK |
+| C1 | pilari takareuna x 6362, puristus + taivutus | 10 % | OK |
+| C1 | pilari takareuna x 7328, puristus + taivutus | 10 % | OK |
 | C1 | pilari takareuna x 8292, puristus + taivutus | 10 % | OK |
 | C1 | pilari takareuna x 9258, puristus + taivutus | 16 % | OK |
-| C1 | pilari etureuna x 6510, puristus + taivutus | 5 % | OK |
-| C1 | pilari etureuna x 7884, puristus + taivutus | 6 % | OK |
+| C1 | pilari etureuna x 6512, puristus + taivutus | 5 % | OK |
+| C1 | pilari etureuna x 7885, puristus + taivutus | 6 % | OK |
 | C1 | pilari etureuna x 9258, puristus + taivutus | 5 % | OK |
 | C1 | pilari pääty y 1046 (välipalkki), puristus + taivutus | 13 % | OK |
 | C1 | pilari pääty y 2100 (harjapalkki), puristus + taivutus | 23 % | OK |
@@ -298,10 +300,10 @@ Sorapatja ja routaeriste ulottuvat tilaajan tiedon mukaan riittävän kauas rake
 | L6 | poikkipalkki, taipuma (ominais, välitön) | 8 % | OK |
 | L7 | pituuspalkki, taivutus | 32 % | OK |
 | L8 | pituuspalkki, taipuma (ominais, välitön) | 11 % | OK |
-| F1 | anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla) | 39 % | OK |
-| F2 | anturapalkki, nosto koko U-palkille (0,9 × paino) | 66 % | OK |
-| F3 | anturapalkki, paikallinen nosto (paino 2.0 m matkalta) | 51 % | OK |
-| F4 | anturapalkki, pituussuuntainen taivutus (2 T12 varren yläosassa ja jalassa) | 22 % | OK |
+| F1 | anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla) | 38 % | OK |
+| F2 | anturapalkki, nosto koko U-palkille (0,9 × paino) | 79 % | OK |
+| F3 | anturapalkki, paikallinen nosto (paino 2.0 m matkalta) | 61 % | OK |
+| F4 | anturapalkki, pituussuuntainen taivutus (2 T12 varren yläosassa ja jalassa) | 30 % | OK |
 | F6 | anturapalkin jalka, poikittainen taivutus (uloke 328 mm, T10 k200) | 20 % | OK |
 | F5 | lattian harkko, puristus eristeelle | 39 % | OK |
 

@@ -21,7 +21,7 @@ import numpy as np  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT_DIR = os.path.join(ROOT, "rakennesuunnitelma")
-PVM = "26.11.2026"
+PVM = "11.12.2026"
 
 # ================================================================ OLETUKSET (tarkennetaan)
 OLETUKSET = {
@@ -40,15 +40,15 @@ OLETUKSET = {
     "q_lattia": (2.5, "kN/m²", "lattian hyötykuorma q_k", "luokka A, parvekkeita/terasseja vastaava 2,5"),
     "Q_lattia": (2.0, "kN", "lattian pistekuorma Q_k (50x50)", "luokka A"),
     "pohja": ("sorapatja + XPS + murske", "", "kesäkeittiön pohja (valmis)", "tilaajan tieto 26.11.2026: patja ja eriste ulottuvat riittävän kauas"),
-    "z_murske": (-300, "mm", "murskepinnan korko (lattialaatan pinta ±0)", "tilaajan tieto (noin)"),
+    "z_murske": (-220, "mm", "murskepinnan korko (lattialaatan pinta ±0)", "tilaajan mittaus 11.12.2026 (ennen arvio -300)"),
     "t_murske": (150, "mm", "murske 0/32 eristeen päällä", "tilaajan tieto"),
     "t_xps": (100, "mm", "XPS-eriste (Finnfoam) sorapatjan päällä", "tilaajan tieto"),
     "sigma_Rd_xps": (90, "kPa", "XPS:n puristuskestävyys pitkäaikaiselle kuormalle, mitoitusarvo",
                      "Finnfoam F-300 (tilaajan tieto 26.11.); mitoitusarvo pitkäaikaiselle kuormalle, tarkistetaan valmistajan arvosta"),
-    "b_jalka": (600, "mm", "T-anturapalkin jalan leveys (eristeen päällä, -0,450 ... -0,350)", "ehdotus"),
+    "b_jalka": (600, "mm", "T-anturapalkin jalan leveys (eristeen päällä, 50 mm murskeen alla)", "ehdotus"),
     "h_jalka": (100, "mm", "jalan korkeus", "ehdotus"),
     "b_varsi": (220, "mm", "T-anturapalkin varren leveys (näkyvä osa)", "ehdotus"),
-    "h_varsi": (220, "mm", "varren korkeus (-0,350 ... -0,130)", "ehdotus"),
+    "h_varsi": (None, "mm", "varren korkeus (jalan yläpinnasta yläpintaan -0,130)", "johdettu murskepinnasta"),
     "B_harkko": (400, "mm", "lattian anturaharkko B x B x 100 upotettuna eristeen päälle", "ehdotus"),
     "t_hirsi": (130, "mm", "hirren paksuus päädyssä J", "OLETUS - mitataan"),
     "hirsi_rhok": (320, "kg/m³", "hirren ominaistiheys (C18 vastaava)", "vanha hirsi, varmalla puolella"),
@@ -56,12 +56,18 @@ OLETUKSET = {
 }
 
 
+# varsi jalan yläpinnasta (eristeen pinta + jalka) varren yläpintaan -0,130
+_zj1 = OLETUKSET["z_murske"][0] - OLETUKSET["t_murske"][0] + OLETUKSET["h_jalka"][0]
+OLETUKSET["h_varsi"] = (-130 - _zj1, "mm", f"varren korkeus ({_zj1 / 1000:+.3f} ... -0,130)".replace(".", ","),
+                        "johdettu murskepinnasta")
+
+
 def O(k):
     return OLETUKSET[k][0]
 
 
 # ================================================================ geometria (kuten build_kesakeittio.py)
-SLAB_X1, TSLAB_Y1, WALL_J, LOG_END = 6302, 1600, 5465, 5630
+SLAB_X1, TSLAB_Y1, WALL_J, LOG_END = 6305, 1675, 5465, 5630   # terassilaatta 840 x 1740 (mitattu 11.12.)
 FACE_B, FACE_E, TERR_Y = -65, 4265, -735
 MAIN_RIDGE, MAIN_T = 3300, 130
 ALPHA = 22.5
@@ -696,11 +702,17 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     h_lasi = max(0.0, (ktop(PU2) - ROOF_BUILD - (beam_top(PF) - 123 + 98)) / 1000)
     q_k = k.w_seina * (h_ovi / 2 + h_lasi / 2)                        # kN/m = N/mm
     Mh = k.gQ * q_k * Lh ** 2 / 8
+    h_kolmio = ktop(YC) - ROOF_BUILD - (beam_top(PF) - 123 + 98)      # mm, kolmion korkeus harjalla
+    sig_tolppa = k.gQ * k.w_seina * 0.6 * h_kolmio ** 2 / 8 / (98 * 48 ** 2 / 6)   # MPa, tolppa k600 lappeellaan
     r(f"Päätypilarit on siirretty {GABLE_IN} mm sisemmäs lattian reunasta, jotta liukuovet ja niiden alakisko "
       "mahtuvat lattialle pilarien ulkopuolelle. Ylätuki on pilarien ulkopinnassa reunapalkkien tasolla (alapinta "
       f"{(beam_top(PF) - 123) / 1000:+.3f}) ja kantaa yläkiskon sekä tuulen ovien yläosasta ja kiinteästä lasista "
       f"(kuormitusleveys {h_ovi / 2 + h_lasi / 2:.2f} m), jänne pilarien välissä {Lh:.0f}. Ovilehtien paino "
-      "alakiskolle (lattia).")
+      "alakiskolle (lattia). Ylätuki jatkuu myös etummaiseen (avoimeen) väliin ja toimii **umpilaudoitetun "
+      "päätykolmion** alajuoksuna (muutettu 11.12.2026, ennen kiinteä lasi). Kolmion runko 48x98 C24 k600 "
+      "lappeellaan pilarien ulkopinnan tasossa (tolppien jänne enintään "
+      f"{h_kolmio:.0f} mm, tuulen taivutusjännitys {sig_tolppa:.1f} MPa), vaakasuorat naulausrimat 22x100 k600 (alin ylätuen "
+      "kyljessä) ja peiterimalaudoitus; ei vaneria (tilaajan valinta 11.12.). Kolmion paino (n. 0,25 kN/m²) on ylätuelle ja pilareille merkityksetön.")
     r()
     r.tarkista("H1", "päädyn ylätuki, taivutus tuulesta", Mh / hdr.W,
                fd(C24, "fm", dur="lyhyt") * kh(C24, 48), "MPa", f"M_Ed = {Mh / 1e6:.2f} kNm")
@@ -747,7 +759,8 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     nb = 2
     H_b = H_d / nb
     rod = []
-    for i, j in ((0, 1), (3, 4)):
+    ROD_BAYS_ = ((0, 1), (3, 4))
+    for i, j in ROD_BAYS_:
         b = PY_END[j] - PY_END[i] - P
         hh = min(beam_top(PY_END[i]), beam_top(PY_END[j])) - palkki.h - pb
         Fr = H_b * math.hypot(b, hh) / b
@@ -762,6 +775,30 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     r(f"  - Vetotangon pystykomponentti pilarin alapäähän: nosto/puristus ±{Vp / 1000:.1f} kN (lisätään "
       "pilarin ankkurointiin ja perustukseen).")
     tulos["Vp_tanko"] = Vp
+    tulos["F_tanko"] = Fr
+    # päätykolmio: vaikutus päädyn jäykistykseen (kehävaikutus vs. vetotangot)
+    h_p = (beam_top(PF) - 123 - pb)                                  # pilarin pituus ylätukeen, mm
+    EI_p = GL30["E"] * P ** 4 / 12
+    k_kehä = len(PY_END) * 3 * EI_p / h_p ** 3                       # N/mm, pilarit kiinnitetty kolmioon (yläraja)
+    k_tanko = 0
+    for i, j in ROD_BAYS_:
+        b_ = PY_END[j] - PY_END[i] - P
+        L_ = math.hypot(b_, h_p)
+        k_tanko += 210000 * 84.3 / L_ * (b_ / L_) ** 2               # yksi vedetty tanko / väli
+    tulos["k_kehä_osuus"] = k_kehä / k_tanko
+    r(f"**Päätykolmion vaikutus jäykistykseen** (peiterimalaudoitus rimoilla, ei vaneria, muutettu 11.12.): kolmio on "
+      f"ylätuen yläpuolella ({(beam_top(PF) - 123 + 98) / 1000:+.3f} → vasojen alapinta), eli pilarien yläpäiden "
+      "ja kattotason välissä. Päädyn vaakavoima tulee kattotasosta pilarien yläpäihin ja siirtyy perustukselle "
+      "pilarien välissä, ylätuen alapuolella – siellä ovat liukuovet, joten **vetotangot tarvitaan edelleen**. "
+      "Vanerilla jäykistetty kolmio sitoisi pilarien ja palkkien päät levyksi, mutta senkin kehävaikutus olisi "
+      f"vain n. {k_kehä:.0f} N/mm eli {k_kehä / k_tanko * 100:.0f} % vetotankojen jäykkyydestä "
+      f"({k_tanko:.0f} N/mm). Siksi vaneri jätetään pois: pelkkä laudoitus rimoilla ei ole jäykistävä levy, "
+      "eikä kolmiota lasketa jäykistykseen. Rungon tolpat ja ylätuki sitovat kuitenkin sisempien pilarien "
+      "yläpäät sivusuunnassa ylätuen yläpuolelta, ja kolmio poistaa lasin liikevaraongelman päädyn yläosasta. "
+      "x-suuntaiseen jäykistykseen (takaseinä, kannakkeet) kolmio ei vaikuta.")
+    r()
+    tulos["F_side"] = F_side
+    tulos["n_naula_side"] = n_naula
     r()
     # takaseinä levyjäykistys
     Lw = (X_OUT - WALL_J - P / 2) / 1000
@@ -777,6 +814,8 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     r(f"  - Seinän päätytolpan ankkurointi (nosto): {T_hold:.1f} kN.")
     # kannakkeiden aksiaalivoima
     N_kann = k.gQ * F_x / 2 / 3
+    tulos["T_hold"] = T_hold
+    tulos["H_J"] = k.gQ * F_y / 2
     tulos["N_kannake"] = N_kann
     r(f"- Hirsipäädyn kannakkeet: x-suuntainen tuuli (puolet kattotasoon, jaettuna 3 kannakkeelle) N_Ed = "
       f"±{N_kann:.1f} kN / kannake; y-suuntainen tuuli 1. vasan välikappaleille ja kannakkeille yhteensä "
@@ -812,6 +851,7 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
       "Pultit eri hirsikerroksiin, reunaetäisyys hirren yläpinnasta ≥ 4d = 64 mm, väli ≥ 4d. "
       "**Edellyttää, että kannakkeen kohdalla on hirttä** (ei kevytrakenteista päätykolmiota) – tarkistetaan.")
     tulos["K1_pultit"] = nb
+    tulos["K1_FvRd"] = FvRd
     r()
     # ankkurinaulat
     Fnail = 0.9 * 1150 / GM_LIITOS
@@ -936,6 +976,7 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     r(f"- Pituuspalkin tukireaktio: välianturat {Rmax_lattia / 1000:.1f} kN, laatan reunaan (K5) "
       f"{Rmax_laatta / 1000:.1f} kN" + (f", VE2 etureunan pilarianturat {R_etu / 1000:.1f} kN." if ve2 else "."))
     tulos["R_lattia"] = Rmax_lattia
+    tulos["R_laatta"] = Rmax_laatta
     tulos["R_lattia_etu"] = R_etu
     r()
 
@@ -1105,6 +1146,11 @@ def selostus(tulokset, herkkyys):
     s.taulu(["palkki", "taivutus KA", "taipuma KA", "välipalkin liike mm", "alapinta alempana mm", "tila"], pv)
     s("  Yläpinnan korko pysyy, alapinta laskee 27 mm: välipalkin alapinta +2.342, liukuoven aukko n. 2240. "
       "Palkki 90 leveä pilarin 115 päällä – pilarihattu/sivulevyt mitoitetaan 90-leveälle palkille.")
+    s(f"- **Päätykolmio umpilaudoitettu** (11.12.2026, ennen kiinteä lasi): runko 48x98 k600 ylätuen päällä, "
+      "naulausrimat ja peiterimalaudoitus, ei vaneria; ylätuki jatkettu myös etummaiseen väliin. Päädyn "
+      "vaakavoimat kulkevat perustukselle ylätuen alapuolella, joten vetotangot säilyvät; vanerillakin kolmion "
+      f"kehävaikutus olisi vain n. {r1['k_kehä_osuus'] * 100:.0f} % tankojen jäykkyydestä, joten vaneri jätettiin "
+      "pois (tilaajan valinta 11.12.) eikä kolmiota lasketa jäykistykseen.")
     kv = r1["kansivaihtoehdot"]
     s(f"- **Kansilauta 28x120, poikkipalkit k{CROSS_CC} – tilaajan valinta 24.11.2026, poikkeama.** Pistekuorma "
       "Q_k = 2,0 kN yhdelle laudalle ei täyty (yksi lauta, "

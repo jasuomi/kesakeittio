@@ -1,6 +1,6 @@
 # Rakenneselostus – kesäkeittiö saunan päätyyn (luonnos)
 
-Päivitetty 26.11.2026. Valittu vaihtoehto **VE2A** (lasiseinä välipalkin linjassa, edessä avoin katos, terassi katkaistu). Laskelma: `statiikkalaskelma.md` (skripti `skriptit/statiikka.py`). Piirustukset: `kesakeittio_VE2/kesakeittio_VE2A_*` (arkki 4 = perustussuunnitelma). **Luonnos – lähtötiedoissa oletuksia; pätevä rakennesuunnittelija tarkistaa ja allekirjoittaa.**
+Päivitetty 11.12.2026. Valittu vaihtoehto **VE2A** (lasiseinä välipalkin linjassa, edessä avoin katos, terassi katkaistu). Laskelma: `statiikkalaskelma.md` (skripti `skriptit/statiikka.py`). Piirustukset: `kesakeittio_VE2/kesakeittio_VE2A_*` (arkki 4 = perustussuunnitelma). **Luonnos – lähtötiedoissa oletuksia; pätevä rakennesuunnittelija tarkistaa ja allekirjoittaa.**
 
 ## 1 Kohde ja rakennejärjestelmä
 
@@ -35,14 +35,14 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 | lattian hyötykuorma q_k | 2.5 kN/m² | luokka A, parvekkeita/terasseja vastaava 2,5 |
 | lattian pistekuorma Q_k (50x50) | 2.0 kN | luokka A |
 | kesäkeittiön pohja (valmis) | sorapatja + XPS + murske | tilaajan tieto 26.11.2026: patja ja eriste ulottuvat riittävän kauas |
-| murskepinnan korko (lattialaatan pinta ±0) | -300 mm | tilaajan tieto (noin) |
+| murskepinnan korko (lattialaatan pinta ±0) | -220 mm | tilaajan mittaus 11.12.2026 (ennen arvio -300) |
 | murske 0/32 eristeen päällä | 150 mm | tilaajan tieto |
 | XPS-eriste (Finnfoam) sorapatjan päällä | 100 mm | tilaajan tieto |
 | XPS:n puristuskestävyys pitkäaikaiselle kuormalle, mitoitusarvo | 90 kPa | Finnfoam F-300 (tilaajan tieto 26.11.); mitoitusarvo pitkäaikaiselle kuormalle, tarkistetaan valmistajan arvosta |
-| T-anturapalkin jalan leveys (eristeen päällä, -0,450 ... -0,350) | 600 mm | ehdotus |
+| T-anturapalkin jalan leveys (eristeen päällä, 50 mm murskeen alla) | 600 mm | ehdotus |
 | jalan korkeus | 100 mm | ehdotus |
 | T-anturapalkin varren leveys (näkyvä osa) | 220 mm | ehdotus |
-| varren korkeus (-0,350 ... -0,130) | 220 mm | ehdotus |
+| varren korkeus (-0,270 ,,, -0,130) | 140 mm | johdettu murskepinnasta |
 | lattian anturaharkko B x B x 100 upotettuna eristeen päälle | 400 mm | ehdotus |
 | hirren paksuus päädyssä J | 130 mm | OLETUS - mitataan |
 | hirren ominaistiheys (C18 vastaava) | 320 kg/m³ | vanha hirsi, varmalla puolella |
@@ -88,12 +88,12 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 | etureunapalkki, leikkaus | 86 % | OK |
 | etureunapalkki, tukipaine pilarin päällä | 77 % | OK |
 | etureunapalkki, taipuma w_fin | 40 % | OK |
-| pilari takareuna x 6360, puristus + taivutus | 10 % | OK |
-| pilari takareuna x 7326, puristus + taivutus | 10 % | OK |
+| pilari takareuna x 6362, puristus + taivutus | 10 % | OK |
+| pilari takareuna x 7328, puristus + taivutus | 10 % | OK |
 | pilari takareuna x 8292, puristus + taivutus | 10 % | OK |
 | pilari takareuna x 9258, puristus + taivutus | 16 % | OK |
-| pilari etureuna x 6510, puristus + taivutus | 5 % | OK |
-| pilari etureuna x 7884, puristus + taivutus | 6 % | OK |
+| pilari etureuna x 6512, puristus + taivutus | 5 % | OK |
+| pilari etureuna x 7885, puristus + taivutus | 6 % | OK |
 | pilari etureuna x 9258, puristus + taivutus | 5 % | OK |
 | pilari pääty y 1046 (välipalkki), puristus + taivutus | 13 % | OK |
 | pilari pääty y 2100 (harjapalkki), puristus + taivutus | 23 % | OK |
@@ -111,10 +111,10 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 | poikkipalkki, taipuma (ominais, välitön) | 8 % | OK |
 | pituuspalkki, taivutus | 32 % | OK |
 | pituuspalkki, taipuma (ominais, välitön) | 11 % | OK |
-| anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla) | 39 % | OK |
-| anturapalkki, nosto koko U-palkille (0,9 × paino) | 66 % | OK |
-| anturapalkki, paikallinen nosto (paino 2.0 m matkalta) | 51 % | OK |
-| anturapalkki, pituussuuntainen taivutus (2 T12 varren yläosassa ja jalassa) | 22 % | OK |
+| anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla) | 38 % | OK |
+| anturapalkki, nosto koko U-palkille (0,9 × paino) | 79 % | OK |
+| anturapalkki, paikallinen nosto (paino 2.0 m matkalta) | 61 % | OK |
+| anturapalkki, pituussuuntainen taivutus (2 T12 varren yläosassa ja jalassa) | 30 % | OK |
 | anturapalkin jalka, poikittainen taivutus (uloke 328 mm, T10 k200) | 20 % | OK |
 | lattian harkko, puristus eristeelle | 39 % | OK |
 
@@ -131,12 +131,13 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 | GL30c 115x225 | 40 % | 57 % | 6 | 27 | OK |
 
   Yläpinnan korko pysyy, alapinta laskee 27 mm: välipalkin alapinta +2.342, liukuoven aukko n. 2240. Palkki 90 leveä pilarin 115 päällä – pilarihattu/sivulevyt mitoitetaan 90-leveälle palkille.
+- **Päätykolmio umpilaudoitettu** (11.12.2026, ennen kiinteä lasi): runko 48x98 k600 ylätuen päällä, naulausrimat ja peiterimalaudoitus, ei vaneria; ylätuki jatkettu myös etummaiseen väliin. Päädyn vaakavoimat kulkevat perustukselle ylätuen alapuolella, joten vetotangot säilyvät; vanerillakin kolmion kehävaikutus olisi vain n. 12 % tankojen jäykkyydestä, joten vaneri jätettiin pois (tilaajan valinta 11.12.) eikä kolmiota lasketa jäykistykseen.
 - **Kansilauta 28x120, poikkipalkit k500 – tilaajan valinta 24.11.2026, poikkeama.** Pistekuorma Q_k = 2,0 kN yhdelle laudalle ei täyty (yksi lauta, SC3). Vaihtoehdot: 28x120 k350 94 %; 28x145 k400 89 %; 34x120 k500 92 % (lattia +6 mm). Jako k500 vastaa terasseilla yleistä käytäntöä (k500–600), ja tasaisen hyötykuorman osalta lattia riittää; paikallinen pistekuorma voi taivuttaa yksittäistä lautaa. Rakennesuunnittelija hyväksyy poikkeaman tai osoittaa sen kuorman jakautumisella; muussa tapauksessa jako k350.
 - Väli- ja harjapalkkien kannakkeisiin hirsipäätyyn tarvitaan vähintään 2 läpipulttia M16 8.8 / kannake (oletettu hirren paksuus 130 mm). Hirsipäädyn rakenne kannakkeiden kohdalla on varmistettava.
 - Välipalkin taipuma lasiseinän asennuksen jälkeen ≈ 8 mm → lasiseinän ja liukuoven yläliitokseen liikevara ≥ 15 mm.
 - Katossa mitoittaa vasan räystäsulokkeen taipuma; se riittää s_k ≤ 3,0 kN/m² asti. Suuremmalla lumikuormalla vasajako k600 tai vasa 48x123.
 - Kevyt valokate ei riitä painoksi tuulen nostoa vastaan: kaikki liitokset katteesta perustuksiin ankkuroidaan nostolle (kattotuoliankkurit, pilarihatut, pilarikengät, anturoiden paino).
-- Perustukset (arkki 4): pohja on valmis routaeristetty sorapatja (XPS 100 + murske 150), joten syviä anturoita ei tehdä. Pilarit U-muotoisella teräsbetonisella T-anturapalkilla: jalka 600x100 eristeen päällä murskeen alla, näkyvä varsi 220x220 lattian reunan sisäpuolella (takalinjalla seinän ulkopinnan tasossa) – mikään perustuksen näkyvä osa ei tule lattian reunan yli (muutos 26.11.). Palkin paino vastustaa tuulen nostoa, vetotankojen voimat kumoutuvat päätypalkissa. Lattian välituet: harkot 400x400x100 upotettuina murskeen alle + säädettävät teräsjalat. Sorapatja ja eriste ulottuvat riittävän kauas (tilaajan tieto); eriste Finnfoam F-300.
+- Perustukset (arkki 4): pohja on valmis routaeristetty sorapatja (XPS 100 + murske 150), joten syviä anturoita ei tehdä. Pilarit U-muotoisella teräsbetonisella T-anturapalkilla: jalka 600x100 eristeen päällä murskeen alla, näkyvä varsi 220x140 lattian reunan sisäpuolella (takalinjalla seinän ulkopinnan tasossa) – mikään perustuksen näkyvä osa ei tule lattian reunan yli (muutos 26.11.). Palkin paino vastustaa tuulen nostoa, vetotankojen voimat kumoutuvat päätypalkissa. Lattian välituet: harkot 400x400x100 upotettuina murskeen alle + säädettävät teräsjalat. Sorapatja ja eriste ulottuvat riittävän kauas (tilaajan tieto); eriste Finnfoam F-300.
 - Lattian pituuspalkit siirretty pilarilinjoihin (y −8 / 1046 / 2100 / 3154 / 4208 + etulattian etureuna), jotta pilari ja palkki tukeutuvat samaan anturaan; palkki katkaistaan pilarin kohdalla.
 
 ## 6 Puuttuvat lähtötiedot (vaikutus laskelmaan)

@@ -23,7 +23,7 @@ DIMS = {
 }
 TERRACE = """<fieldset><legend>Terassi lasiseinän sisäpuolella</legend>
         <label><input type="radio" name="ter" value="cut" id="ter-cut" checked> VE2A: katkaistu, kansi betonin päälle</label>
-        <label><input type="radio" name="ter" value="keep" id="ter-keep"> VE2B: säilyy, korotettu taso +0.165</label>
+        <label><input type="radio" name="ter" value="keep" id="ter-keep"> VE2B: säilyy, korotettu taso +0.122</label>
       </fieldset>"""
 DESC = {"1": "Lasitettu etusivu, liukuovi etusivulla",
         "2": "Lasiseinä välipalkin linjassa, edessä avoin katos"}
