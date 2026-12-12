@@ -6,7 +6,7 @@ Valittu vaihtoehto **VE2A** (26.11.2026): lasiseinä välipalkin linjassa (y 104
 |---|---|
 | `nykytila/` | Saunan nykytila lupapiirustuksista: `sauna_nykytila_pohja_1-50.dxf`, `sauna_nykytila_julkisivut_1-50.dxf`, `sauna_nykytila_pohja_skannausreferenssi.dxf` (+ `sauna_nykytila_skannausalusta.png`) |
 | `kesakeittio_VE2/` | VE2A: arkit 1–4 (A3, 1:50), liitosdetaljit arkit 5–7 (A3, 1:10/1:5), esikatselukuvat, `kesakeittio_VE2A_3d.html` |
-| `rakennesuunnitelma/` | `rakenneselostus.md`, `statiikkalaskelma.md` (luonnos, oletukset merkitty) |
+| `rakennesuunnitelma/` | `rakenneselostus.md`, `statiikkalaskelma.md`, `materiaaliluettelo.md/.csv` (tarkastettu 12.12.2026; tuotearvot merkitty oletuksiksi) |
 | `skriptit/` | `build_nykytila_pohja.py`, `build_nykytila_julkisivut.py`, `build_kesakeittio.py` (oletus VE2A), `build_kesakeittio_3d.py` (pohja `kesakeittio_3d_pohja.html`), `statiikka.py` (rakennesuunnitelman laskelmat), `build_detaljit.py` (liitosdetaljit), `esikatselu.py` (PNG-esikatselut), `photomontage_kesakeittio.py` |
 | `vanhat/` | Vanhentuneet luonnokset ja fotomontaasi (avoin, pidempi rakenne) |
 

@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.9433564814
+2461387.9561921298
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.9433680554
+2461387.9561921298
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{3C694A84-600C-4732-8873-94C2E3D063DB}
+{B1FA154A-E5D5-478E-8533-81B6BDE5ACF0}
   9
 $VERSIONGUID
   2
-{D1EBA528-A557-4B2A-95B5-A431903008A6}
+{D87A522D-CBA1-4B30-8C49-B5A969F87055}
   9
 $EXTNAMES
 290
@@ -14543,7 +14543,7 @@ AcDbText
  40
 97.5
   1
-- Luonnosmitoitus, tarkistetaan rakennesuunnittelussa
+- Mitoitus: rakennesuunnitelma/statiikkalaskelma.md
   7
 OpenSans
  11
@@ -14577,7 +14577,7 @@ AcDbText
  40
 97.5
   1
-  (lumikuorma, liitokset, perustukset)
+  (tarkastettu 12.12.2026)
   7
 OpenSans
  11
@@ -14825,7 +14825,7 @@ AcDbText
  40
 106.25
   1
-Luonnos 11.12.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*
+Suunnitelma 12.12.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*
   7
 OpenSans
  11
@@ -16013,7 +16013,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T20:38:26.989836+00:00
+1.4.5 @ 2026-12-12T20:56:55.792545+00:00
   0
 VISUALSTYLE
   5
@@ -16853,7 +16853,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T20:38:27.008745+00:00
+1.4.5 @ 2026-12-12T20:56:55.813093+00:00
   0
 ENDSEC
   0

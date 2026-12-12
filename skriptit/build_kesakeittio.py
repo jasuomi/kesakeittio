@@ -263,7 +263,7 @@ def finish_sheet(no, content):
     for t, x, y, h in ((f"KESÄKEITTIÖ VE{VE} - SAUNAN PÄÄTY", tb[0] + 200, tb[3] - 450, TH_SHEET * 0.8),
                        (content, tb[0] + 200, tb[3] - 900, TH_T),
                        (f"VE{VE}: {VE_DESC}", tb[0] + 200, tb[1] + 600, TH),
-                       ("Luonnos 11.12.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*", tb[0] + 200,
+                       (f"Suunnitelma {st.PVM}, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*", tb[0] + 200,
                         tb[1] + 200, TH * 0.85),
                        ("ARKKI", tb[2] - 1350, tb[1] + 650, TH), (f"{no}/{N_SHEETS}", tb[2] - 1350, tb[1] + 150,
                                                                   TH_SHEET)):
@@ -547,8 +547,8 @@ NOTES = NOTES_PURKU + "\n" + NOTES_LATTIA + "\n" + NOTES_SEINAT + """
   nostoa kestävät pilarikengät, anturoiden paino tarkistetaan
 - Väliaikainen vinotuenta, kunnes jäykistys on valmis
 #HUOM
-- Luonnosmitoitus, tarkistetaan rakennesuunnittelussa
-  (lumikuorma, liitokset, perustukset)"""
+- Mitoitus: rakennesuunnitelma/statiikkalaskelma.md
+  (tarkastettu 12.12.2026)"""
 
 
 NOTES = (NOTES.replace("__JR__", str(round(PX[1] - PX[0]))).replace("__JF__", str(round(PXF[1] - PXF[0])))
@@ -1106,7 +1106,7 @@ NOTES4 = f"""#POHJA JA OLETUKSET (TARKENNETAAN)
 - Eriste Finnfoam F-300, mitoituslujuus pitkäaikaiselle kuormalle {st.O('sigma_Rd_xps')} kPa
 - Sorapatja ja routaeriste ulottuvat riittävän kauas rakennuksesta (tilaaja)
 #HUOM
-- Luonnos VE{VE}: tarkistetaan ja hyväksytetään rakennesuunnittelijalla
+- Mitoitus statiikkalaskelmassa, tarkastettu 12.12.2026
 #TOTEUTUS
 - Murske poistetaan jalan ja harkkojen kohdalta varoen eristeeseen asti
 - Muovikalvo eristeen päälle; muotit tuetaan eristettä vahingoittamatta

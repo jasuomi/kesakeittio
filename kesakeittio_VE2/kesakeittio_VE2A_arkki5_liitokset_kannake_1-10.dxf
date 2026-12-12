@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.9433333334
+2461387.9561805557
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.9433449074
+2461387.9561805557
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{DBBE279D-DE55-4D58-9247-40FB7CF1CA96}
+{591837BD-D007-4BA5-9C6B-B6EBFC699D4B}
   9
 $VERSIONGUID
   2
-{A4487A1E-9DFE-4FD1-9D8D-8970E4370602}
+{B36FE629-877A-49F2-908E-B463213BE6AF}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -14463,7 +14463,7 @@ AcDbText
  40
 21.25
   1
-Luonnos - rakennesuunnittelija tarkistaa.
+Mitoitus tarkastettu 12.12.2026.
   7
 OpenSans
  11
@@ -14711,7 +14711,7 @@ AcDbText
  40
 21.25
   1
-Luonnos 12.12.2026, 1:10 ja 1:5 (A3). Voimat: statiikkalaskelma.md
+Suunnitelma 12.12.2026, 1:10 ja 1:5 (A3). Voimat: statiikkalaskelma.md
   7
 OpenSans
  11
@@ -15899,7 +15899,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T20:38:24.964360+00:00
+1.4.5 @ 2026-12-12T20:56:54.679278+00:00
   0
 VISUALSTYLE
   5
@@ -16739,7 +16739,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T20:38:25.228539+00:00
+1.4.5 @ 2026-12-12T20:56:54.781591+00:00
   0
 ENDSEC
   0

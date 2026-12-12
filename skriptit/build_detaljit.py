@@ -28,7 +28,7 @@ N_SHEETS = 7
 SCALE = 10
 PAGE_W, PAGE_H = 420 * SCALE, 297 * SCALE
 TH, TH_T, TH_SHEET = 2.5 * SCALE, 3.5 * SCALE, 5 * SCALE
-PVM = "12.12.2026"
+PVM = st.PVM
 
 # ---------------------------------------------------------------- geometria ja voimat
 RAP, T = st.mitoita("VE2", st.O("sk"))
@@ -146,7 +146,7 @@ def finish_sheet(no, content):
     for t_, x, y, h in (("KESÄKEITTIÖ VE2A - SAUNAN PÄÄTY", tb[0] + 40, tb[3] - 90, TH_SHEET * 0.8),
                         (content, tb[0] + 40, tb[3] - 180, TH_T),
                         ("VE2A: lasiseinä välipalkin linjassa, terassi katkaistu", tb[0] + 40, tb[1] + 120, TH),
-                        (f"Luonnos {PVM}, 1:10 ja 1:5 (A3). Voimat: statiikkalaskelma.md",
+                        (f"Suunnitelma {PVM}, 1:10 ja 1:5 (A3). Voimat: statiikkalaskelma.md",
                          tb[0] + 40, tb[1] + 40, TH * 0.85),
                         ("ARKKI", tb[2] - 270, tb[1] + 130, TH), (f"{no}/{N_SHEETS}", tb[2] - 270, tb[1] + 30,
                                                                   TH_SHEET)):
@@ -439,7 +439,7 @@ def sheet5():
                        "#Yleistä",
                        "Teräsosat S355 kuumasinkitty, pultit 8.8 HDG aluslevyin.",
                        "Valmistajan tuotteita voi käyttää, kun kapasiteetti ≥ mitoitusvoima.",
-                       "Luonnos - rakennesuunnittelija tarkistaa."], 1850, center=False)
+                       "Mitoitus tarkastettu 12.12.2026."], 1850, center=False)
     finish_sheet(5, "Liitosdetaljit: palkkien kannake ja pilarihattu")
 
 

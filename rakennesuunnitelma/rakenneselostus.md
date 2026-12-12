@@ -1,6 +1,6 @@
-# Rakenneselostus – kesäkeittiö saunan päätyyn (luonnos)
+# Rakenneselostus – kesäkeittiö saunan päätyyn
 
-Päivitetty 11.12.2026. Valittu vaihtoehto **VE2A** (lasiseinä välipalkin linjassa, edessä avoin katos, terassi katkaistu). Laskelma: `statiikkalaskelma.md` (skripti `skriptit/statiikka.py`). Piirustukset: `kesakeittio_VE2/kesakeittio_VE2A_*` (arkki 4 = perustussuunnitelma). **Luonnos – lähtötiedoissa oletuksia; pätevä rakennesuunnittelija tarkistaa ja allekirjoittaa.**
+Päivitetty 12.12.2026. Valittu vaihtoehto **VE2A** (lasiseinä välipalkin linjassa, edessä avoin katos, terassi katkaistu). Laskelma: `statiikkalaskelma.md` (skripti `skriptit/statiikka.py`). Piirustukset: `kesakeittio_VE2/kesakeittio_VE2A_*` (arkki 4 = perustussuunnitelma). Laskelmat ja detaljit tarkastettu 12.12.2026 (suunnittelija); tarvittaessa tarkennetaan myöhemmin. Rakennuslupaa ei tarvita (tilaaja).
 
 ## 1 Kohde ja rakennejärjestelmä
 
@@ -24,7 +24,7 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 |---|---|---|
 | lumikuorma maassa s_k | 2.5 kN/m² | Äänekoski (tilaajan tieto 11.12.2026), SFS-EN 1991-1-3 NA:n kartta |
 | tuulen perusnopeus v_b,0 | 21.0 m/s | Suomen NA, mantereella 21 m/s |
-| maastoluokka | I | OLETUS - avoin järvenranta (varovainen mökkitontille) |
+| maastoluokka | I | suojainen lahti, avautuu pohjoiseen; pohjoistuuli veden yli (tilaajan tieto 12.12.2026) |
 | kuormakerroin K_FI | 1.0 | CC1 sallisi 0,9 - käytetty 1,0 (varmalla puolella) |
 | katon omapaino (kate+ruoteet+vasat), lappeen pinta-alaa kohti | 0.25 kN/m² | valokate ~0,05; varaa raskaammalle katteelle |
 | katon omapaino nostotarkastelussa | 0.1 kN/m² | kevyin valokate |
@@ -151,7 +151,7 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 
   Yläpinnan korko pysyy, alapinta laskee 27 mm: välipalkin alapinta +2.342, liukuoven aukko n. 2240. Palkki 90 leveä pilarin 115 päällä – pilarihattu/sivulevyt mitoitetaan 90-leveälle palkille.
 - **Päätykolmio umpilaudoitettu** (11.12.2026, ennen kiinteä lasi): runko 48x98 k600 ylätuen päällä, naulausrimat ja peiterimalaudoitus, ei vaneria; ylätuki jatkettu myös etummaiseen väliin. Päädyn vaakavoimat kulkevat perustukselle ylätuen alapuolella, joten vetotangot säilyvät; vanerillakin kolmion kehävaikutus olisi vain n. 12 % tankojen jäykkyydestä, joten vaneri jätettiin pois (tilaajan valinta 11.12.) eikä kolmiota lasketa jäykistykseen.
-- **Kansilauta 28x120, poikkipalkit k500 – tilaajan valinta 24.11.2026, poikkeama.** Pistekuorma Q_k = 2,0 kN yhdelle laudalle ei täyty (yksi lauta, SC3). Vaihtoehdot: 28x120 k350 94 %; 28x145 k400 89 %; 34x120 k500 92 % (lattia +6 mm). Jako k500 vastaa terasseilla yleistä käytäntöä (k500–600), ja tasaisen hyötykuorman osalta lattia riittää; paikallinen pistekuorma voi taivuttaa yksittäistä lautaa. Rakennesuunnittelija hyväksyy poikkeaman tai osoittaa sen kuorman jakautumisella; muussa tapauksessa jako k350.
+- **Kansilauta 28x120, poikkipalkit k500 – tilaajan valinta 24.11.2026, poikkeama.** Pistekuorma Q_k = 2,0 kN yhdelle laudalle ei täyty (yksi lauta, SC3). Vaihtoehdot: 28x120 k350 94 %; 28x145 k400 89 %; 34x120 k500 92 % (lattia +6 mm). Jako k500 vastaa terasseilla yleistä käytäntöä (k500–600), ja tasaisen hyötykuorman osalta lattia riittää; paikallinen pistekuorma voi taivuttaa yksittäistä lautaa. Poikkeama on hyväksytty (suunnittelija 12.12.2026); tarvittaessa jako k350.
 - Väli- ja harjapalkkien kannakkeisiin hirsipäätyyn tarvitaan vähintään 4 läpipulttia M16 8.8 / kannake (hirren paksuus 150 mm, kannakkeiden kohdalla hirttä – tilaajan tieto 11.12.).
 - Välipalkin taipuma lasiseinän asennuksen jälkeen ≈ 8 mm → lasiseinän ja liukuoven yläliitokseen liikevara ≥ 15 mm.
 - Katossa mitoittaa vasan räystäsulokkeen taipuma; se riittää s_k ≤ 3,0 kN/m² asti. Suuremmalla lumikuormalla vasajako k600 tai vasa 48x123.
@@ -160,18 +160,19 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 - Lattian pituuspalkit siirretty pilarilinjoihin (y −8 / 1046 / 2100 / 3154 / 4208 + etulattian etureuna), jotta pilari ja palkki tukeutuvat samaan anturaan; palkki katkaistaan pilarin kohdalla.
 - **Pituuspalkit yksinkertaisiksi 48x123** (12.12.2026, ennen 2x48x123): taivutus, leikkaus, taipuma ja tukipaine teräsjalan päällä riittävät (L7–L10). Poikkipalkkien palkkikengät pituuspalkin molemmin puolin: vastakkaisten kenkien naulat eivät saa osua toisiinsa (ankkurinaula 4,0x35 tai kengät porrastettuina naulareikien mukaan); säädettävän jalan U-kenkä 48 leveälle palkille.
 
-## 6 Puuttuvat lähtötiedot (vaikutus laskelmaan)
+## 6 Lähtötiedot ja avoimet tuotevalinnat
 
-Saatu 11.12.2026: Äänekoski (s_k = 2,5 kN/m²), hirsipäädyssä kannakkeiden kohdalla hirttä, hirsi 150 mm, laattojen paksuus ja kunto kunnossa, tiskiallas ja vesipiste takanurkkaan J-päädyn viereen (kevyt, ei omaa perustusta).
+Saatu 11.–12.12.2026: Äänekoski (s_k = 2,5 kN/m²), hirsipäädyssä kannakkeiden kohdalla hirttä, hirsi 150 mm, laattojen paksuus ja kunto kunnossa, tiskiallas ja vesipiste takanurkkaan J-päädyn viereen (kevyt, ei omaa perustusta), harmaavesien käsittely toteutettu. Tontti on suojaisessa pohjoiseen avautuvassa lahdessa; pohjoistuuli pääsee veden yli rakennukseen → maastoluokka I säilytetään. Nykyisen katon räystään korko etunurkassa säädetään työmaalla.
 
-1. Maastoluokka: oletettu varovaisesti I (järvenranta); tontin ympäristö tarkentaa tuulikuormaa.
-2. Valokatteen tuote (alustavasti polykarbonaattiprofiililevy) → ruodejako, omapaino, kiinnitys (nosto).
-3. Lasitus- ja liukuovijärjestelmä (alustavasti alumiinikehyksinen, 3-ratainen pääty) → taipumarajat, liikevarat, karmien kiinnitys.
-4. Ankkureiden ja betoniruuvien tuotteet → ETA-arvot (K4, K5).
-5. Rakennuslupa ja kunnan vaatimus rakennesuunnittelijasta.
+Tarkennetaan tuotevalinnan yhteydessä:
 
-## 7 Työmaata koskevat ohjeet (alustava)
+1. Valokatteen tuote (alustavasti polykarbonaattiprofiililevy) → ruodejako, omapaino, kiinnitys (nosto).
+2. Lasitus- ja liukuovijärjestelmä (alustavasti alumiinikehyksinen, 3-ratainen pääty) → taipumarajat, liikevarat, karmien kiinnitys.
+3. Ankkureiden ja betoniruuvien tuotteet → ETA-arvot (K4, K5).
 
+## 7 Työmaata koskevat ohjeet
+
+- Keittiökaton liittymä nykyisen katon räystääseen (suunniteltu rako 40 mm, mitattuna n. 60 mm) tarkistetaan ja säädetään työmaalla; vesipelti liittymään.
 - Pilarit ja palkit tuetaan väliaikaisesti vinotuin, kunnes tuulisiteet, vetotangot ja takaseinän levytys on asennettu ja kaikki ankkuroinnit tehty.
 - Sorapatjan XPS-eristettä ei saa rikkoa eikä kuormittaa pistemäisesti: murske poistetaan anturapalkin jalan ja harkkojen kohdalta varoen eristeen pintaan asti, eristeen päälle muovikalvo, valun jälkeen murske palautetaan jalan ja harkkojen päälle (50 mm).
 - Puuosat eivät saa olla maakosketuksessa; pilarin alapään ja anturan väliin pilarikenkä (rako ≥ 20 mm).

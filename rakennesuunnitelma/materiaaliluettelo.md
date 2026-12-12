@@ -1,6 +1,6 @@
 # Kesäkeittiö VE2A – puutavara-, kiinnike- ja materiaaliluettelo
 
-Luonnos 11.12.2026. Lasketaan piirustusten geometriasta (`skriptit/luettelo.py`, ajetaan `build_kesakeittio.py`:n mukana) – päivittyy, kun suunnitelma muuttuu. Mitat mm, tilauspituudet m.
+Päivitetty 12.12.2026. Lasketaan piirustusten geometriasta (`skriptit/luettelo.py`, ajetaan `build_kesakeittio.py`:n mukana) – päivittyy, kun suunnitelma muuttuu. Mitat mm, tilauspituudet m.
 
 **Huom.** Määrät ovat suunnitelman mukaisia nettomääriä; kappalepituudet ovat katkaisumittoja ja tarkistetaan työmaalla ennen sahausta (erityisesti pilarit, vinot päät ja hirsipäädyn liittymät). Laudoituksiin on lisätty 10 % hukkaa, sahatavaran tilauspituuksiin ei. Tuotteet ovat alustavia esimerkkejä; vastaavan tuotteen saa käyttää, kun sen arvot täyttävät statiikkalaskelman vaatimukset.
 
@@ -183,7 +183,7 @@ Luonnos 11.12.2026. Lasketaan piirustusten geometriasta (`skriptit/luettelo.py`,
 | valokatteen harjaprofiili, päätylistat, täytekappaleet | 1 | erä | harja 4.3 m |
 | lasiseinä: 3 moduulia, karkaistu turvalasi, keskellä liukuovi | 1 | erä | aukko n. 1155 x 2244, alumiinikehys |
 | päädyn liukulasiovet: 4 lehteä, 3-ratainen ala- ja yläkisko (alumiini) | 1 | erä | leveys 3.25 m, korkeus n. 1.92 m, alakisko ≤ 130 leveä |
-| tiskiallas, hana ja kesävesiliitäntä (tyhjennettävä) + harmaavesiviemäri | 1 | erä | takanurkka J-päädyn vieressä; viemäröinti selvitetään (lupa) |
+| tiskiallas, hana ja kesävesiliitäntä (tyhjennettävä) | 1 | erä | takanurkka J-päädyn vieressä; liitetään olemassa olevaan harmaavesijärjestelmään |
 
 ## Käyttöasteet ja edellytykset (statiikkalaskelma)
 

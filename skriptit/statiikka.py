@@ -1,4 +1,4 @@
-"""Kesäkeittiön statiikkalaskelma (luonnos rakennesuunnitelmaa varten), eurokoodit + Suomen kansalliset liitteet.
+"""Kesäkeittiön statiikkalaskelma (rakennesuunnitelma), eurokoodit + Suomen kansalliset liitteet.
 
 python skriptit/statiikka.py   ->  rakennesuunnitelma/statiikkalaskelma.md, rakenneselostus.md
 
@@ -21,14 +21,14 @@ import numpy as np  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT_DIR = os.path.join(ROOT, "rakennesuunnitelma")
-PVM = "11.12.2026"
+PVM = "12.12.2026"
 
 # ================================================================ OLETUKSET (tarkennetaan)
 OLETUKSET = {
     # tunnus: (arvo, yksikkö, selite, peruste/tila)
     "sk": (2.5, "kN/m²", "lumikuorma maassa s_k", "Äänekoski (tilaajan tieto 11.12.2026), SFS-EN 1991-1-3 NA:n kartta"),
     "vb0": (21.0, "m/s", "tuulen perusnopeus v_b,0", "Suomen NA, mantereella 21 m/s"),
-    "maasto": ("I", "", "maastoluokka", "OLETUS - avoin järvenranta (varovainen mökkitontille)"),
+    "maasto": ("I", "", "maastoluokka", "suojainen lahti, avautuu pohjoiseen; pohjoistuuli veden yli (tilaajan tieto 12.12.2026)"),
     "KFI": (1.0, "", "kuormakerroin K_FI", "CC1 sallisi 0,9 - käytetty 1,0 (varmalla puolella)"),
     "g_katto": (0.25, "kN/m²", "katon omapaino (kate+ruoteet+vasat), lappeen pinta-alaa kohti",
                 "valokate ~0,05; varaa raskaammalle katteelle"),
@@ -328,12 +328,12 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     tulos = {}
 
     # ------------------------------------------------ 1 kuormat
-    r(f"# Statiikkalaskelma – kesäkeittiö {'VE2A' if ve2 else ve} (luonnos)")
+    r(f"# Statiikkalaskelma – kesäkeittiö {'VE2A' if ve2 else ve}")
     r()
     r(f"Laadittu {PVM} skriptillä `skriptit/statiikka.py`. Laskelma perustuu eurokoodeihin (SFS-EN 1990, "
-      "1991-1-1/-3/-4, 1995-1-1, 1993-1-1/-8, 1997-1) ja Suomen kansallisiin liitteisiin. **Lähtötiedoissa on "
-      "oletuksia** (ks. rakenneselostus), joten laskelma on luonnos, joka tarkistetaan ja hyväksytetään "
-      "pätevällä rakennesuunnittelijalla.")
+      "1991-1-1/-3/-4, 1995-1-1, 1993-1-1/-8, 1997-1) ja Suomen kansallisiin liitteisiin. Laskelma on "
+      "tarkastettu 12.12.2026 (suunnittelija). Tuotekohtaiset arvot (ankkurit, betoniruuvit, valokate, "
+      "liukuovet) on merkitty oletuksiksi ja tarkennetaan tuotevalinnan yhteydessä.")
     r()
     r(f"Vaihtoehto {'VE2A' if ve2 else ve}: " + ("lasitettu etusivu pilarilinjassa, etureunassa 4 pilaria (jako 1016)." if not ve2 else
                               "lasiseinä välipalkin alla (y 1046), edessä avoin katos, etureunassa 3 pilaria "
@@ -1247,12 +1247,13 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
 # ================================================================ rakenneselostus
 def selostus(tulokset, herkkyys):
     s = Raportti()
-    s("# Rakenneselostus – kesäkeittiö saunan päätyyn (luonnos)")
+    s("# Rakenneselostus – kesäkeittiö saunan päätyyn")
     s()
     s(f"Päivitetty {PVM}. Valittu vaihtoehto **VE2A** (lasiseinä välipalkin linjassa, edessä avoin katos, "
       "terassi katkaistu). Laskelma: `statiikkalaskelma.md` (skripti `skriptit/statiikka.py`). Piirustukset: "
       "`kesakeittio_VE2/kesakeittio_VE2A_*` (arkki 4 = perustussuunnitelma). "
-      "**Luonnos – lähtötiedoissa oletuksia; pätevä rakennesuunnittelija tarkistaa ja allekirjoittaa.**")
+      "Laskelmat ja detaljit tarkastettu 12.12.2026 (suunnittelija); tarvittaessa tarkennetaan myöhemmin. "
+      "Rakennuslupaa ei tarvita (tilaaja).")
     s()
     s("## 1 Kohde ja rakennejärjestelmä")
     s()
@@ -1319,8 +1320,8 @@ def selostus(tulokset, herkkyys):
       "Q_k = 2,0 kN yhdelle laudalle ei täyty (yksi lauta, "
       "SC3). Vaihtoehdot: " + "; ".join(f"{a} {b} {c}" + (f" ({e})" if e else "") for a, b, c, d, e in kv
                                         if d == "OK") + ". Jako k500 vastaa terasseilla yleistä käytäntöä (k500–600), ja tasaisen hyötykuorman "
-      "osalta lattia riittää; paikallinen pistekuorma voi taivuttaa yksittäistä lautaa. Rakennesuunnittelija "
-      "hyväksyy poikkeaman tai osoittaa sen kuorman jakautumisella; muussa tapauksessa jako k350.")
+      "osalta lattia riittää; paikallinen pistekuorma voi taivuttaa yksittäistä lautaa. Poikkeama on "
+      "hyväksytty (suunnittelija 12.12.2026); tarvittaessa jako k350.")
     s(f"- Väli- ja harjapalkkien kannakkeisiin hirsipäätyyn tarvitaan vähintään {r1['K1_pultit']} läpipulttia M16 "
       "8.8 / kannake (hirren paksuus " + f"{O('t_hirsi'):.0f}" + " mm, kannakkeiden kohdalla hirttä – tilaajan tieto 11.12.).")
     w = r1["taipumat"]["välipalkki"]
@@ -1345,21 +1346,25 @@ def selostus(tulokset, herkkyys):
       "vastakkaisten kenkien naulat eivät saa osua toisiinsa (ankkurinaula 4,0x35 tai kengät porrastettuina "
       "naulareikien mukaan); säädettävän jalan U-kenkä 48 leveälle palkille.")
     s()
-    s("## 6 Puuttuvat lähtötiedot (vaikutus laskelmaan)")
+    s("## 6 Lähtötiedot ja avoimet tuotevalinnat")
     s()
-    s("Saatu 11.12.2026: Äänekoski (s_k = 2,5 kN/m²), hirsipäädyssä kannakkeiden kohdalla hirttä, hirsi 150 mm, "
+    s("Saatu 11.–12.12.2026: Äänekoski (s_k = 2,5 kN/m²), hirsipäädyssä kannakkeiden kohdalla hirttä, hirsi 150 mm, "
       "laattojen paksuus ja kunto kunnossa, tiskiallas ja vesipiste takanurkkaan J-päädyn viereen (kevyt, ei "
-      "omaa perustusta).")
+      "omaa perustusta), harmaavesien käsittely toteutettu. Tontti on suojaisessa pohjoiseen avautuvassa lahdessa; "
+      "pohjoistuuli pääsee veden yli rakennukseen → maastoluokka I säilytetään. Nykyisen katon räystään korko "
+      "etunurkassa säädetään työmaalla.")
     s()
-    s("1. Maastoluokka: oletettu varovaisesti I (järvenranta); tontin ympäristö tarkentaa tuulikuormaa.")
-    s("2. Valokatteen tuote (alustavasti polykarbonaattiprofiililevy) → ruodejako, omapaino, kiinnitys (nosto).")
-    s("3. Lasitus- ja liukuovijärjestelmä (alustavasti alumiinikehyksinen, 3-ratainen pääty) → taipumarajat, "
+    s("Tarkennetaan tuotevalinnan yhteydessä:")
+    s()
+    s("1. Valokatteen tuote (alustavasti polykarbonaattiprofiililevy) → ruodejako, omapaino, kiinnitys (nosto).")
+    s("2. Lasitus- ja liukuovijärjestelmä (alustavasti alumiinikehyksinen, 3-ratainen pääty) → taipumarajat, "
       "liikevarat, karmien kiinnitys.")
-    s("4. Ankkureiden ja betoniruuvien tuotteet → ETA-arvot (K4, K5).")
-    s("5. Rakennuslupa ja kunnan vaatimus rakennesuunnittelijasta.")
+    s("3. Ankkureiden ja betoniruuvien tuotteet → ETA-arvot (K4, K5).")
     s()
-    s("## 7 Työmaata koskevat ohjeet (alustava)")
+    s("## 7 Työmaata koskevat ohjeet")
     s()
+    s("- Keittiökaton liittymä nykyisen katon räystääseen (suunniteltu rako 40 mm, mitattuna n. 60 mm) "
+      "tarkistetaan ja säädetään työmaalla; vesipelti liittymään.")
     s("- Pilarit ja palkit tuetaan väliaikaisesti vinotuin, kunnes tuulisiteet, vetotangot ja takaseinän "
       "levytys on asennettu ja kaikki ankkuroinnit tehty.")
     s("- Sorapatjan XPS-eristettä ei saa rikkoa eikä kuormittaa pistemäisesti: murske poistetaan anturapalkin "

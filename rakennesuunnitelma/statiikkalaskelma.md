@@ -1,6 +1,6 @@
-# Statiikkalaskelma – kesäkeittiö VE2A (luonnos)
+# Statiikkalaskelma – kesäkeittiö VE2A
 
-Laadittu 11.12.2026 skriptillä `skriptit/statiikka.py`. Laskelma perustuu eurokoodeihin (SFS-EN 1990, 1991-1-1/-3/-4, 1995-1-1, 1993-1-1/-8, 1997-1) ja Suomen kansallisiin liitteisiin. **Lähtötiedoissa on oletuksia** (ks. rakenneselostus), joten laskelma on luonnos, joka tarkistetaan ja hyväksytetään pätevällä rakennesuunnittelijalla.
+Laadittu 12.12.2026 skriptillä `skriptit/statiikka.py`. Laskelma perustuu eurokoodeihin (SFS-EN 1990, 1991-1-1/-3/-4, 1995-1-1, 1993-1-1/-8, 1997-1) ja Suomen kansallisiin liitteisiin. Laskelma on tarkastettu 12.12.2026 (suunnittelija). Tuotekohtaiset arvot (ankkurit, betoniruuvit, valokate, liukuovet) on merkitty oletuksiksi ja tarkennetaan tuotevalinnan yhteydessä.
 
 Vaihtoehto VE2A: lasiseinä välipalkin alla (y 1046), edessä avoin katos, etureunassa 3 pilaria (jako 1372), terassi katkaistu lasiseinän kohdalta.
 

@@ -45,7 +45,7 @@ Lähtötiedot: s_k **2,5 kN/m² Äänekoski** (11.12., SFS-EN 1991-1-3 NA:n kart
 
 Tulokset:
 - **Väli- ja harjapalkit muutettu GL30c 90×225:ksi** (24.11., käyttäjän valinta vertailun jälkeen): taivutus 54 %, taipuma 82 %. Alkuperäinen 2×48×198 ei riittänyt (106 % / 133 %). Päivitetty DXF-arkit, esikatselut, 3D-mallit (julkaistu samoihin linkkeihin) ja laskelma. Lasiseinän yläliitokseen liikevara ≥ 15 mm.
-- **Kansilauta 28×120, poikkipalkit k500 pidetään** (käyttäjän valinta 24.11.): yhden laudan pistekuormatarkistus 135 %, kirjattu poikkeamaksi (terassikäytäntö). Rakennesuunnittelija hyväksyy tai vaihtoehtona k350 / 28×145 k400 / 34×120 k500 (+6 mm).
+- **Kansilauta 28×120, poikkipalkit k500 pidetään** (käyttäjän valinta 24.11.): yhden laudan pistekuormatarkistus 135 %, kirjattu poikkeamaksi (terassikäytäntö). Hyväksytty (suunnittelija 12.12.); vaihtoehtona k350 / 28×145 k400 / 34×120 k500 (+6 mm).
 - Muut riittävät: vasat 50 % (räystäsulokkeen taipuma 93 % mitoittaa; katto riittää s_k ≤ 3,0), reunapalkit ≤ 86 % (etu, jako 1374), pilarit ≤ 24 %, tuulisiteet/vetotangot 25 %, takaseinän levyjäykistys 38 %, kannake 4 × M16 8.8 läpipultti hirteen (ks. liitosten mitoitus alla).
 - **Perustussuunnitelma tehty 26.11., muutettu samana päivänä:** pohja on jo tehty routaeristetyksi sorapatjaksi (sora + Finnfoam XPS 100 + murske 0/32 150, murskepinta n. −0,300, mitattu 11.12. −0,220) – syviä perustuksia ei voi tehdä. Ratkaisu: pilarit U-muotoisella teräsbetonisella anturapalkilla 400×270 (−0,400…−0,130; murske poistetaan palkin kohdalta 100 mm, 50 mm jää, kalvo alle; 2+2 T12, T8 k300), yht. n. 12,0 m (etu-, pääty- ja takalinja); etu- ja takalinjan pituuspalkit palkin päällä bitumikermin varassa. Lattian välituet harkoilla 400×400×150 murskeen päällä (nyt 15 kpl). Palkin paino vastustaa nostoa (KA 66 %), vetotankojen voimat kumoutuvat päätypalkissa; XPS:n puristus (Finnfoam F-300, σ_Rd 90 kPa). Arkki 4: sijainti 1:50, detaljit AP ja H 1:20; myös arkki 2 ja 3D-mallit päivitetty. Sorapatja ja routaeriste ulottuvat riittävän kauas rakennuksesta (käyttäjän tieto 26.11.). Eriste on F-300 (käyttäjän tieto 26.11.). Etulinjan pään ongelma ratkaistu siirtämällä 1. etupilaria 150 mm (`FRONT_IN`): ankkureille jää ~200 mm betonia palkin päähän, palkin pää 10 mm irti laatasta. Ruodejako riippuu valokatteesta (taulukko laskelmassa).
 
@@ -62,7 +62,7 @@ Tulokset:
   - Maanpinta (murske) −0,220 laatan pinnasta (ennen arvio −0,300) → `z_murske` −220; eristeen pinta −0,370, anturapalkin varsi madaltui 220 → 140 (`h_varsi` johdetaan nyt murskepinnasta), palkin paino pieneni → nosto 66 → 79 %; harkon yläpinta −0,270.
   - Terassin kansi (runko + lauta) 122 → kuisti/terassi +0.122 (`TER_Z`), askelma lattialle 94.
   - Kuistin pituussuuntaisen hirren alapinta 1970 terassin pinnasta → +2.092 (keittiön reunapalkin alapinta +2.008 on 84 mm alempana).
-  - Nykyisen päätyräystään alapinta 2170 terassin pinnasta → +2.292. Mallissa nykyisen katon alapinta etuseinän linjassa (y −65) +2.273, keittiökaton yläpinta samassa kohdassa +2.233 → rako n. 59 mm (suunniteltu 40), jos mittauskohta oli etuseinän linjassa. Ei muutettu kattokorkoja; tarkistetaan mittaamalla räystään alapinta myös etunurkasta (y −600).
+  - Nykyisen päätyräystään alapinta 2170 terassin pinnasta → +2.292. Mallissa nykyisen katon alapinta etuseinän linjassa (y −65) +2.273, keittiökaton yläpinta samassa kohdassa +2.233 → rako n. 59 mm (suunniteltu 40), jos mittauskohta oli etuseinän linjassa. Ei muutettu kattokorkoja; räystään korko etunurkasta jätetään mittaamatta – liittymä säädetään työmaalla (12.12.).
   - Detaljien tasomerkinnät porrastetaan nyt automaattisesti (`levels()`), arkki 4 detaljit siirretty oikealle.
 
 - **Päätykolmio umpilaudoitettu (11.12.2026)**: ylätuen 48×98 yläpuolella koko leveydeltä (reunapalkista reunapalkkiin, palkit läpi): runko 48×98 C24 k600 lappeellaan pilarien ulkopinnan tasossa, vaakasuorat naulausrimat 22×100 k600 (alin ylätuen kyljessä), peiterimalaudoitus, vesipelti yläkiskon päälle; ylätuki jatkettu etummaiseen (avoimeen) väliin. **Ei vaneria** (käyttäjän valinta 11.12.): vanerillakin kolmion kehävaikutus olisi vain n. 12 % vetotankojen jäykkyydestä, ja päädyn vaakavoima kulkee perustukselle ylätuen alapuolella liukuovien kohdalla → vetotangot säilyvät, kolmiota ei lasketa jäykistykseen; x-suuntaan ei vaikutusta. Kokonaispaksuus 92 → ulkopinta n. 58 mm lattian reunan sisäpuolella. Tolppien tuulijännitys 1,5 MPa. Sisäpuolelta näkyvät runko, rimat ja laudan tausta; tarvittaessa hyönteisverkko rimaväleihin. Päivitetty arkki 1 (selitys), arkki 2 (päätyjulkisivu), detalji 7.4, 3D-malli ja laskelma (kohdat 6c ja 7).
@@ -77,21 +77,19 @@ Tulokset:
 
 - **Lähtötiedot ja materiaaliluettelo (11.12.2026)**: kunta Äänekoski → s_k 2,5 (käyttöasteet laskivat hieman, rakenteita ei kevennetty), hirsi 150 mm ja kannakkeiden kohdalla hirttä (K1 4 %), laattojen paksuus ja kunto kunnossa (käyttäjä). Tiskiallas ja vesipiste takanurkkaan J-päädyn viereen (keittiöstä päätyä kohti katsottuna oikealla; merkitty arkille 2, takaseinään taustapuut, läpiviennit poikkipalkkien väliin, kesäkäyttö ja tyhjennettävä). Alustavat tuotteet: valokate polykarbonaattiprofiililevy (esim. Palram Suntuf), ruoteet 22×100 lappeellaan 7 / lape (jako n. 475, laskelman raja 587), lasiseinä ja päädyn 3-ratainen liukulasiovijärjestelmä alumiinikehyksin, kemiallinen ankkuri esim. Fischer FIS EM Plus / Hilti HIT-RE 500 V4, betoniruuvi esim. Hilti HUS4-H 10 / Fischer FBS II 10. **Puutavara-, kiinnike- ja materiaaliluettelo** `rakennesuunnitelma/materiaaliluettelo.md` + `.csv` generoidaan `build_kesakeittio.py`:n lopussa (`skriptit/luettelo.py`, sama geometria kuin arkeilla; tilauspituudet first-fit-pakkauksella vakiopituuksiin). Luetteloa tehdessä havaittu: päätykolmion tolpille ei ollut yläpään kiinnitystä (päätyseinän kohdalla ei ole vasaa) → lisätty yläjuoksu 48×98 lappeen suuntaan palkkien väliin kulmaraudoin (luettelo ja detalji 7.4). Takaseinän verhoukseen suositeltu koolaus 22×50 (tuuletusrako), ei vielä piirustuksissa.
 
+- **Lähtötiedot ja tarkastus (12.12.2026)**: tontti suojaisessa pohjoiseen avautuvassa lahdessa, pohjoistuuli veden yli → maastoluokka I säilyy (nyt tieto, ei oletus). Harmaavesien käsittely on toteutettu. Räystään korko etunurkassa säädetään työmaalla. Käyttäjä on itse rakennesuunnittelija: laskelmat ja detaljit tarkastettu, rakennuslupaa ei tarvita → "luonnos"- ja lupa-/tarkistusviittaukset poistettu laskelmasta, selostuksesta, arkeista, detaljeista, luettelosta ja 3D:stä. Tarvittaessa tarkennetaan myöhemmin.
+
 ## Seuraavat vaiheet
 
 1. Tuotteiden valinta (valokate, lasitus ja liukuovet, ankkurit, betoniruuvit, kattotuoliankkuri) → tuotearvot `statiikka.py`:hin, `GABLE_IN` ovijärjestelmän mukaan, luettelo päivittyy.
-2. Tarvittaessa osapiirustukset (kappalemitat, vinot päät) ja vesi-/viemäriratkaisu.
-3. Lupaa varten pätevän rakennesuunnittelijan tarkistus ja hyväksyntä.
+2. Tarvittaessa osapiirustukset (kappalemitat, vinot päät) ja takaseinän verhouksen koolaus piirustuksiin.
 
-Puuttuvat lähtötiedot:
-1. Maastoluokka / ympäristön suojaisuus (oletus I, varovainen)
-2. Nykyisen katon alapinnan korko etunurkasta (y −600) – rako keittiökattoon
-3. Valokatteen tuote (ruodejako, paino), lasitus- ja liukuovijärjestelmä (päädyn ovien kiskoleveys → `GABLE_IN`)
-4. Talvikäyttö ja lumenpoisto; muut raskaat varusteet (tulisija, pizzauuni, grilli) – ei nyt suunnitteilla
-5. Rakennuslupatilanne ja vaatiiko kunta nimetyn rakennesuunnittelijan; harmaavesien käsittely
+Avoimet:
+1. Valokatteen tuote (ruodejako, paino), lasitus- ja liukuovijärjestelmä (päädyn ovien kiskoleveys → `GABLE_IN`)
+2. Talvikäyttö ja lumenpoisto; muut raskaat varusteet (tulisija, pizzauuni, grilli) – ei nyt suunnitteilla
 
 ## Huomioita työtavasta
 
 - PowerShell 5.1 ei tue `&&`: push komennolla `git -C "C:\Users\jasuo\OneDrive\Documents\Code\sauna_cad" push`.
-- Claude Coden automaattinen lupatarkistus on estänyt `git push` -komennon; käyttäjä pushaa itse tai lisää sallintasäännön `Bash(git push:*)`.
+- Git commit saa ajaa suoraan pyydettäessä; push vain erikseen pyydettäessä.
 - `#`-alkuiset tiedostot ovat LibreCADin varmuuskopioita (.gitignore).

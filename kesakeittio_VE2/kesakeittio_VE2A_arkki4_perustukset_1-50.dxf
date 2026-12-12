@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461387.9433680554
+2461387.9561921298
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461387.943449074
+2461387.9562615743
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{8E12A193-7C2A-4C39-84A3-4D2979EBFA51}
+{110FBE90-60AF-44FA-BFD0-188F3880CA2C}
   9
 $VERSIONGUID
   2
-{C3338A3C-8F7D-449B-A237-146FAC5A7DCB}
+{264EFE4B-F80D-48F5-B7E3-F168AA7E9002}
   9
 $EXTNAMES
 290
@@ -24073,7 +24073,7 @@ AcDbText
  40
 106.25
   1
-- Luonnos VE2A: tarkistetaan ja hyväksytetään rakennesuunnittelijalla
+- Mitoitus statiikkalaskelmassa, tarkastettu 12.12.2026
   7
 OpenSans
  11
@@ -24719,7 +24719,7 @@ AcDbText
  40
 106.25
   1
-Luonnos 11.12.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*
+Suunnitelma 12.12.2026, 1:50 (A3). Liittyy: nykytila/sauna_nykytila_*
   7
 OpenSans
  11
@@ -25907,7 +25907,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T20:38:27.196526+00:00
+1.4.5 @ 2026-12-12T20:56:55.953135+00:00
   0
 VISUALSTYLE
   5
@@ -26747,7 +26747,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-12T20:38:34.684847+00:00
+1.4.5 @ 2026-12-12T20:57:01.940354+00:00
   0
 ENDSEC
   0

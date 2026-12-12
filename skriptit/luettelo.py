@@ -351,8 +351,8 @@ def kirjoita(g, ST):
     LU.m(H, "päädyn liukulasiovet: 4 lehteä, 3-ratainen ala- ja yläkisko (alumiini)", 1, "erä",
          f"leveys {(g.GD_Y1 - g.GD_Y0) / 1000:.2f} m, korkeus n. {(g.GD_TOP - g.FLOOR_TOP) / 1000:.2f} m, "
          f"alakisko ≤ {g.GABLE_IN - 20} leveä")
-    LU.m(H, "tiskiallas, hana ja kesävesiliitäntä (tyhjennettävä) + harmaavesiviemäri", 1, "erä",
-         "takanurkka J-päädyn vieressä; viemäröinti selvitetään (lupa)")
+    LU.m(H, "tiskiallas, hana ja kesävesiliitäntä (tyhjennettävä)", 1, "erä",
+         "takanurkka J-päädyn vieressä; liitetään olemassa olevaan harmaavesijärjestelmään")
 
     # ================================================================ KOONTI JA TULOSTUS
     koonti = OrderedDict()
@@ -369,7 +369,7 @@ def kirjoita(g, ST):
     a = md.append
     a("# Kesäkeittiö VE2A – puutavara-, kiinnike- ja materiaaliluettelo")
     a("")
-    a(f"Luonnos {st.PVM}. Lasketaan piirustusten geometriasta (`skriptit/luettelo.py`, ajetaan "
+    a(f"Päivitetty {st.PVM}. Lasketaan piirustusten geometriasta (`skriptit/luettelo.py`, ajetaan "
       "`build_kesakeittio.py`:n mukana) – päivittyy, kun suunnitelma muuttuu. Mitat mm, tilauspituudet m.")
     a("")
     a("**Huom.** Määrät ovat suunnitelman mukaisia nettomääriä; kappalepituudet ovat katkaisumittoja ja "
