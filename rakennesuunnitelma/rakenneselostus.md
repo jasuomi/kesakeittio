@@ -8,7 +8,7 @@ Avoin/lasitettu puurunkoinen kesäkeittiö (4,0 x 5,6 m) olemassa olevan hirsisa
 
 - **Pystykuormat**: valokate → ruoteet → vasat 48x98 k900 → väli- ja harjapalkit liimapuu GL30c 90x225 (jänne 3,79 m, tuet hirsipääty J teräskannakkein ja päätypilari) sekä reunapalkit 48x123 (pilareilla) → pilarit GL30c 115x115 → pilarikengät → teräsbetoninen anturapalkki routaeristetyn sorapatjan päällä.
 - **Jäykistys**: kattotason X-tuulisiteet 40x2 molemmissa lappeissa (levyrakenne) tukeutuvat hirsipäätyyn J (kannakkeet, 1. vasan välikappaleet, nurkkalevy) ja päädyssä vetotankoihin ø12 kahdessa uloimmassa pilarivälissä. Pituussuunnassa lisäksi takaseinän vanerijäykistys. Pilarit nivelellisiä.
-- **Lattia**: kansilauta 28x120 → poikkipalkit 48x123 k500 → pituuspalkit 2x48x123 → laatan reuna ja pilarianturat; runko kyllästetty, tuulettuva.
+- **Lattia**: kansilauta 28x120 → poikkipalkit 48x123 k500 → pituuspalkit 48x123 → laatan reuna ja pilarianturat; runko kyllästetty, tuulettuva.
 
 ## 2 Suunnitteluperusteet
 
@@ -122,10 +122,12 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 | päädyn ylätuki, kiinnitys pilariin 2 x ruuvi 8x160 (tuulen imu) | 19 % | OK |
 | 1. vasan välikappale hirteen, kulmalevy 2 x ruuvi 8x120 | 65 % | OK |
 | kansilauta 28x120, poikkipalkit k500 (valittu, poikkeama – ks. selostus) | 135 % | poikkeama, ks. 5 |
-| poikkipalkki, taivutus | 53 % | OK |
-| poikkipalkki, taipuma (ominais, välitön) | 8 % | OK |
-| pituuspalkki, taivutus | 32 % | OK |
-| pituuspalkki, taipuma (ominais, välitön) | 11 % | OK |
+| poikkipalkki, taivutus | 55 % | OK |
+| poikkipalkki, taipuma (ominais, välitön) | 9 % | OK |
+| pituuspalkki, taivutus | 63 % | OK |
+| pituuspalkki, leikkaus | 82 % | OK |
+| pituuspalkki, tukipaine teräsjalan U-kengällä (48 x 100) | 54 % | OK |
+| pituuspalkki, taipuma (ominais, välitön) | 21 % | OK |
 | pituuspalkin kulmateräs laattaan, betoniruuvi veto + leikkaus | 55 % | OK |
 | kulmateräs L100x100x8, hyllyn taivutus | 31 % | OK |
 | anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla) | 35 % | OK |
@@ -156,6 +158,7 @@ Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataa
 - Kevyt valokate ei riitä painoksi tuulen nostoa vastaan: kaikki liitokset katteesta perustuksiin ankkuroidaan nostolle (kattotuoliankkurit, pilarihatut, pilarikengät, anturoiden paino).
 - Perustukset (arkki 4): pohja on valmis routaeristetty sorapatja (XPS 100 + murske 150), joten syviä anturoita ei tehdä. Pilarit U-muotoisella teräsbetonisella T-anturapalkilla: jalka 600x100 eristeen päällä murskeen alla, näkyvä varsi 220x140 lattian reunan sisäpuolella (takalinjalla seinän ulkopinnan tasossa) – mikään perustuksen näkyvä osa ei tule lattian reunan yli (muutos 26.11.). Palkin paino vastustaa tuulen nostoa, vetotankojen voimat kumoutuvat päätypalkissa. Lattian välituet: harkot 400x400x100 upotettuina murskeen alle + säädettävät teräsjalat. Sorapatja ja eriste ulottuvat riittävän kauas (tilaajan tieto); eriste Finnfoam F-300.
 - Lattian pituuspalkit siirretty pilarilinjoihin (y −8 / 1046 / 2100 / 3154 / 4208 + etulattian etureuna), jotta pilari ja palkki tukeutuvat samaan anturaan; palkki katkaistaan pilarin kohdalla.
+- **Pituuspalkit yksinkertaisiksi 48x123** (12.12.2026, ennen 2x48x123): taivutus, leikkaus, taipuma ja tukipaine teräsjalan päällä riittävät (L7–L10). Poikkipalkkien palkkikengät pituuspalkin molemmin puolin: vastakkaisten kenkien naulat eivät saa osua toisiinsa (ankkurinaula 4,0x35 tai kengät porrastettuina naulareikien mukaan); säädettävän jalan U-kenkä 48 leveälle palkille.
 
 ## 6 Puuttuvat lähtötiedot (vaikutus laskelmaan)
 

@@ -160,7 +160,7 @@
   const ktop = y => K_RIDGE - Math.abs(y - YC) * TAN;
   const mtop = y => MAIN_RIDGE - Math.abs(y - YC) * TAN;
   const beamTop = y => ktop(y) - ROOF_BUILD + NOTCH;
-  const LONG_Y = [FY0 + 48, ...PY_END];                             // pituuspalkit pilarilinjoissa
+  const LONG_Y = [FY0 + 24, ...PY_END];                             // pituuspalkit pilarilinjoissa
 
   // ---------------------------------------------------------------- three.js
   const stage = document.getElementById('stage');
@@ -328,22 +328,22 @@
   const F = groups.frame;
   LONG_Y.forEach(y => {
     const x0 = y > TSLAB_Y1 ? WALL_J : (y < TERR_Y ? STRIP_X0 : SLAB_X1);
-    box(F, x0, KX1, y - 48, y + 48, -123, 0, mat.frame);
+    box(F, x0, KX1, y - 24, y + 24, -123, 0, mat.frame);
   });
-  box(F, STRIP_X0, SLAB_X1, TERR_Y - 96, TERR_Y, -123, 0, mat.frame);
+  box(F, STRIP_X0, SLAB_X1, TERR_Y - 48, TERR_Y, -123, 0, mat.frame);
   box(F, WALL_J, SLAB_X1, TSLAB_Y1, TSLAB_Y1 + 48, -123, 0, mat.frame);
   const xs = [];
   for (let x = SLAB_X1 + 24; x < KX1 - 30; x += 500) xs.push(x);
   xs.push(KX1 - 24);
   for (let i = 0; i < LONG_Y.length - 1; i++) {
     const a = LONG_Y[i], b = LONG_Y[i + 1];
-    xs.forEach(x => box(F, x - 24, x + 24, a + 48, b - 48, -123, 0, mat.frame));
+    xs.forEach(x => box(F, x - 24, x + 24, a + 24, b - 24, -123, 0, mat.frame));
     if (b > TSLAB_Y1) {
-      const lo = a > TSLAB_Y1 ? a + 48 : TSLAB_Y1 + 48;
-      [WALL_J + 24, (WALL_J + SLAB_X1) / 2].forEach(x => box(F, x - 24, x + 24, lo, b - 48, -123, 0, mat.frame));
+      const lo = a > TSLAB_Y1 ? a + 24 : TSLAB_Y1 + 48;
+      [WALL_J + 24, (WALL_J + SLAB_X1) / 2].forEach(x => box(F, x - 24, x + 24, lo, b - 24, -123, 0, mat.frame));
     }
   }
-  for (let x = STRIP_X0 + 24; x < SLAB_X1; x += 500) box(F, x - 24, x + 24, FY0 + 96, TERR_Y - 96, -123, 0, mat.frame);
+  for (let x = STRIP_X0 + 24; x < SLAB_X1; x += 500) box(F, x - 24, x + 24, FY0 + 48, TERR_Y - 48, -123, 0, mat.frame);
   // perustukset: T-anturapalkki (U), jalka 600x100 eristeen päällä murskeen alla (murskeen alla), näkyvä varsi
   // 220 leveä (-130 asti) lattian reunan sisäpuolella (takalinjalla seinän tasossa); harkot 400x400x100 + teräsjalat
   const FT = groups.foot, AB = 600, AV = 220, FX0 = SLAB_X1 + 10, RX0_ = WALL_J + 10, GX1 = X_OUT + AB / 2;

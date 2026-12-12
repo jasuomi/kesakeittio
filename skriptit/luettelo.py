@@ -106,7 +106,7 @@ def kirjoita(g, ST):
     n_rivi = len(rivit)
     ruuvit_kansi = sum(2 * (math.ceil(L / g.CROSS_CC) + 1) for _, _, L in rivit)
 
-    # pituuspalkit 2x48x123 pilarilinjoissa, katkaistaan pilarin kohdalla
+    # pituuspalkit 48x123 pilarilinjoissa, katkaistaan pilarin kohdalla
     pil_linjalla = {g.PF: list(g.PXF), g.PR: list(g.PXR)}
     for yy in g.PY_END[1:-1]:
         pil_linjalla[yy] = [g.X_OUT]
@@ -123,10 +123,9 @@ def kirjoita(g, ST):
             osat = [(x0, g.X_IN), (g.X_IN, g.KX1)]
         for a, b in osat:
             if b - a > 30:
-                LU.p(R, "pituuspalkki (2 kpl rinnakkain)", "48x123", "kyll. AB, C24", b - a, 2, f"linja y {yy:.0f}")
-                naulat_pp += 2 * math.ceil((b - a) / 300)
+                LU.p(R, "pituuspalkki", "48x123", "kyll. AB, C24", b - a, 1, f"linja y {yy:.0f}")
     LU.p(R, "etuseinälinjan palkki laatan reunaan", "48x123", "kyll. AB, C24", g.SLAB_X1 - g.STRIP_X0, 1,
-         "y −113…−65, kiinnitys K5 k ≤ 1200")
+         "y −113…−65 laatan reunaa vasten, kiinnitys K5 k ≤ 1200")
     LU.p(R, "terassilaatan takareunan palkki", "48x123", "kyll. AB, C24", g.SLAB_X1 - g.WALL_J, 1,
          "y 1675, 2 x K5")
     # poikkipalkit 48x123 k500
@@ -136,18 +135,18 @@ def kirjoita(g, ST):
     xs_rear = [g.WALL_J + 24, (g.WALL_J + g.SLAB_X1) / 2 + 12]
     n_poikki = 0
     for a, b in zip(g.LONG_Y, g.LONG_Y[1:]):
-        LU.p(R, "poikkipalkki", "48x123", "kyll. AB, C24", b - a - 96, len(xs), f"väli y {a:.0f}…{b:.0f}")
+        LU.p(R, "poikkipalkki", "48x123", "kyll. AB, C24", b - a - 48, len(xs), f"väli y {a:.0f}…{b:.0f}")
         n_poikki += len(xs)
         if b > g.TSLAB_Y1:
-            lo = a + 48 if a > g.TSLAB_Y1 else g.TSLAB_Y1 + 48
-            LU.p(R, "poikkipalkki (seinälinja J … laatan pääty)", "48x123", "kyll. AB, C24", b - 48 - lo,
-                 len(xs_rear), f"väli y {lo:.0f}…{b - 48:.0f}")
+            lo = a + 24 if a > g.TSLAB_Y1 else g.TSLAB_Y1 + 48
+            LU.p(R, "poikkipalkki (seinälinja J … laatan pääty)", "48x123", "kyll. AB, C24", b - 24 - lo,
+                 len(xs_rear), f"väli y {lo:.0f}…{b - 24:.0f}")
             n_poikki += len(xs_rear)
     x, n_s = g.STRIP_X0 + 24, 0
     while x < g.SLAB_X1:
         n_s += 1
         x += g.CROSS_CC
-    LU.p(R, "poikkipalkki etulattia", "48x123", "kyll. AB, C24", (g.STRIP_REAR - 24) - (g.LONG_Y[0] + 48), n_s,
+    LU.p(R, "poikkipalkki etulattia", "48x123", "kyll. AB, C24", (g.STRIP_REAR - 24) - (g.LONG_Y[0] + 24), n_s,
          "etuseinän edessä x 2430…6305")
     n_poikki += n_s
 
@@ -307,8 +306,7 @@ def kirjoita(g, ST):
          "ankkurit 8/kpl, siteet, naulalevyt, kulmaraudat, palkkikengät")
     LU.m(K, "palkkikenkä 48x120", 2 * n_poikki, "kpl", "poikkipalkkien päät")
     LU.m(K, "terassiruuvi 4,2x55 ruostumaton (A2/A4)", round(ruuvit_kansi * 1.05), "kpl", "2 / lauta / poikkipalkki")
-    LU.m(K, "kuumasinkitty naula 3,1x90 (pituuspalkkien yhdistäminen, rungot)", naulat_pp + 400, "kpl",
-         "pituuspalkit 2 riviä k300 + tolpat ja juoksut")
+    LU.m(K, "kuumasinkitty naula 3,1x90 (rungot)", 400, "kpl", "tolpat ja juoksut")
     LU.m(K, "ruuvi 5x70 C4 (ruoteet vasoihin)", 2 * 2 * n_ruode * n_vasa, "kpl", "2 / risteys")
     jm_verh = jm_k * 2 + ala_s * 10
     LU.m(K, "ulkoverhousnaula / -ruuvi ruostumaton 2,5x60", round(jm_verh / 0.6 * 1.1), "kpl", "1 / lauta / rima")

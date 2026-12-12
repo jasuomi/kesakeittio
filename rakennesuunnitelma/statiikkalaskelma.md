@@ -234,15 +234,17 @@ Vaihtoehdot:
 | 28x145 | k500 | 112 % | ei riitä |  |
 | 34x120 | k500 | 92 % | OK | lattia +6 mm |
 
-Poikkipalkit 48x123 kyll. k500, jänne 958 (pituuspalkkien suurin väli 1054):
+Poikkipalkit 48x123 kyll. k500, jänne 1006 (pituuspalkkien suurin väli 1054):
 
-- poikkipalkki, taivutus: 6.10 / 11.6 MPa = **53 %** OK (M_Ed = 0.74 kNm (q tai Q))
-- poikkipalkki, taipuma (ominais, välitön): 0.19 / 2.39 mm = **8 %** OK (raja L/400)
+- poikkipalkki, taivutus: 6.41 / 11.6 MPa = **55 %** OK (M_Ed = 0.78 kNm (q tai Q))
+- poikkipalkki, taipuma (ominais, välitön): 0.23 / 2.51 mm = **9 %** OK (raja L/400)
 
-Pituuspalkit 2x48x123 kyll., suurin kuormitusleveys 1054 mm. Tukilinjat: terassin kohdalla laatan pääty x 6305 + anturat x 7328, 8292, 9258; sen takana seinälinja J x 5465 + anturat x 6362, 7328, 8292, 9258.
+Pituuspalkit 48x123 kyll. (yksinkertainen, muutettu 12.12.2026 – ennen 2x48x123), suurin kuormitusleveys 1054 mm. Tukilinjat: terassin kohdalla laatan pääty x 6305 + anturat x 7328, 8292, 9258; sen takana seinälinja J x 5465 + anturat x 6362, 7328, 8292, 9258.
 
-- pituuspalkki, taivutus: 3.68 / 11.6 MPa = **32 %** OK (M_Ed = 0.89 kNm)
-- pituuspalkki, taipuma (ominais, välitön): 0.37 / 3.43 mm = **11 %** OK (raja L/400, L = 1372)
+- pituuspalkki, taivutus: 7.35 / 11.6 MPa = **63 %** OK (M_Ed = 0.89 kNm)
+- pituuspalkki, leikkaus: 1.52 / 1.86 MPa = **82 %** OK (V_Ed = 4.0 kN, k_cr = 0,67)
+- pituuspalkki, tukipaine teräsjalan U-kengällä (48 x 100): 0.94 / 1.74 MPa = **54 %** OK (l_ef = 100 + 2 x 30, k_c,90 = 1,5)
+- pituuspalkki, taipuma (ominais, välitön): 0.74 / 3.43 mm = **21 %** OK (raja L/400, L = 1372)
 - Pituuspalkin tukireaktio: välianturat 5.2 kN, laatan reunaan (K5) 2.0 kN, VE2 etureunan pilarianturat 7.2 kN.
 - **K5 pituuspalkki laatan reunaan** (detalji 7.1): kulmateräs L100x100x8, pituus 120, 2 x betoniruuvi ø10 h_ef ≥ 60 laatan reunaan, 4 x ruuvi 6x60 palkkiin (sijainti; kuorma hyllyn tukipaineella). R_Ed = 1.95 kN, epäkeskisyys 56 mm → veto 0.91 kN ja leikkaus 0.98 kN / ruuvi. Betoniruuvin mitoitusarvot N_Rd 3.0 kN / V_Rd 4.0 kN ovat **oletus** (tyypillinen tuote, halkeillut C20/25) – tarkistetaan valitun tuotteen arvoilla ja laatan reunan kunto; ruuvin etäisyys laatan alapintaan ≥ 90 mm.
 - pituuspalkin kulmateräs laattaan, betoniruuvi veto + leikkaus: 0.55 / 1.00  = **55 %** OK (lineaarinen yhteisvaikutus)
@@ -337,10 +339,12 @@ Sorapatja ja routaeriste ulottuvat tilaajan tiedon mukaan riittävän kauas rake
 | H3 | päädyn ylätuki, kiinnitys pilariin 2 x ruuvi 8x160 (tuulen imu) | 19 % | OK |
 | J4 | 1. vasan välikappale hirteen, kulmalevy 2 x ruuvi 8x120 | 65 % | OK |
 | L3 | kansilauta 28x120, poikkipalkit k500 (valittu, poikkeama – ks. selostus) | 135 % | poikkeama |
-| L5 | poikkipalkki, taivutus | 53 % | OK |
-| L6 | poikkipalkki, taipuma (ominais, välitön) | 8 % | OK |
-| L7 | pituuspalkki, taivutus | 32 % | OK |
-| L8 | pituuspalkki, taipuma (ominais, välitön) | 11 % | OK |
+| L5 | poikkipalkki, taivutus | 55 % | OK |
+| L6 | poikkipalkki, taipuma (ominais, välitön) | 9 % | OK |
+| L7 | pituuspalkki, taivutus | 63 % | OK |
+| L9 | pituuspalkki, leikkaus | 82 % | OK |
+| L10 | pituuspalkki, tukipaine teräsjalan U-kengällä (48 x 100) | 54 % | OK |
+| L8 | pituuspalkki, taipuma (ominais, välitön) | 21 % | OK |
 | K5 | pituuspalkin kulmateräs laattaan, betoniruuvi veto + leikkaus | 55 % | OK |
 | K5b | kulmateräs L100x100x8, hyllyn taivutus | 31 % | OK |
 | F1 | anturapalkki, paikallinen pohjapaine eristeelle (L = 1.0 m pilarin alla) | 35 % | OK |

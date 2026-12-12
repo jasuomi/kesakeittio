@@ -9,7 +9,7 @@ Luonnos 11.12.2026. Lasketaan piirustusten geometriasta (`skriptit/luettelo.py`,
 | dimensio | laatu | yhteensä jm | tilauspituudet (kpl x m) |
 |---|---|---|---|
 | 28x120 | kyll. AB, terassilauta | 167,6 | 9 x 3,3, 10 x 3,6, 26 x 4,2 |
-| 48x123 | kyll. AB, C24 | 96,2 | 1 x 1,8, 2 x 3,0, 2 x 3,3, 1 x 3,9, 6 x 4,2, 12 x 4,8 |
+| 48x123 | kyll. AB, C24 | 75,0 | 1 x 2,1, 1 x 3,0, 1 x 3,3, 1 x 3,9, 3 x 4,2, 11 x 4,8 |
 | 115x115 | liimapuu GL30c | 22,4 | 1 x 2,4, 2 x 2,7, 1 x 3,0, 3 x 4,5 |
 | 90x225 | liimapuu GL30c | 13,2 | 3 x 4,5 |
 | 48x123 | C24 höylätty | 8,3 | 2 x 4,2 |
@@ -30,30 +30,30 @@ Luonnos 11.12.2026. Lasketaan piirustusten geometriasta (`skriptit/luettelo.py`,
 | kansilauta | 28x120 | kyll. AB, terassilauta | 3160 | 9 |  |
 | kansilauta | 28x120 | kyll. AB, terassilauta | 4000 | 25 |  |
 | kansilauta | 28x120 | kyll. AB, terassilauta | 4000 | 1 | halkaistu leveyteen 80 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 3932 | 2 | linja y -642 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 3102 | 2 | linja y -642 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 150 | 4 | linja y -8 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 1258 | 4 | linja y -8 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 2895 | 2 | linja y 1046 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 150 | 2 | linja y 1046 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 3735 | 2 | linja y 2100 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 150 | 2 | linja y 2100 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 3735 | 2 | linja y 3154 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 150 | 2 | linja y 3154 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 840 | 2 | linja y 4208 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 850 | 6 | linja y 4208 |
-| pituuspalkki (2 kpl rinnakkain) | 48x123 | kyll. AB, C24 | 150 | 2 | linja y 4208 |
-| etuseinälinjan palkki laatan reunaan | 48x123 | kyll. AB, C24 | 3875 | 1 | y −113…−65, kiinnitys K5 k ≤ 1200 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 3932 | 1 | linja y -666 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 3102 | 1 | linja y -666 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 150 | 2 | linja y -8 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 1258 | 2 | linja y -8 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 2895 | 1 | linja y 1046 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 150 | 1 | linja y 1046 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 3735 | 1 | linja y 2100 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 150 | 1 | linja y 2100 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 3735 | 1 | linja y 3154 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 150 | 1 | linja y 3154 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 840 | 1 | linja y 4208 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 850 | 3 | linja y 4208 |
+| pituuspalkki | 48x123 | kyll. AB, C24 | 150 | 1 | linja y 4208 |
+| etuseinälinjan palkki laatan reunaan | 48x123 | kyll. AB, C24 | 3875 | 1 | y −113…−65 laatan reunaa vasten, kiinnitys K5 k ≤ 1200 |
 | terassilaatan takareunan palkki | 48x123 | kyll. AB, C24 | 840 | 1 | y 1675, 2 x K5 |
-| poikkipalkki | 48x123 | kyll. AB, C24 | 538 | 8 | väli y -642…-8 |
-| poikkipalkki | 48x123 | kyll. AB, C24 | 958 | 8 | väli y -8…1046 |
-| poikkipalkki | 48x123 | kyll. AB, C24 | 958 | 8 | väli y 1046…2100 |
-| poikkipalkki (seinälinja J … laatan pääty) | 48x123 | kyll. AB, C24 | 329 | 2 | väli y 1723…2052 |
-| poikkipalkki | 48x123 | kyll. AB, C24 | 958 | 8 | väli y 2100…3154 |
-| poikkipalkki (seinälinja J … laatan pääty) | 48x123 | kyll. AB, C24 | 958 | 2 | väli y 2148…3106 |
-| poikkipalkki | 48x123 | kyll. AB, C24 | 958 | 8 | väli y 3154…4208 |
-| poikkipalkki (seinälinja J … laatan pääty) | 48x123 | kyll. AB, C24 | 958 | 2 | väli y 3202…4160 |
-| poikkipalkki etulattia | 48x123 | kyll. AB, C24 | 457 | 8 | etuseinän edessä x 2430…6305 |
+| poikkipalkki | 48x123 | kyll. AB, C24 | 610 | 8 | väli y -666…-8 |
+| poikkipalkki | 48x123 | kyll. AB, C24 | 1006 | 8 | väli y -8…1046 |
+| poikkipalkki | 48x123 | kyll. AB, C24 | 1006 | 8 | väli y 1046…2100 |
+| poikkipalkki (seinälinja J … laatan pääty) | 48x123 | kyll. AB, C24 | 353 | 2 | väli y 1723…2076 |
+| poikkipalkki | 48x123 | kyll. AB, C24 | 1006 | 8 | väli y 2100…3154 |
+| poikkipalkki (seinälinja J … laatan pääty) | 48x123 | kyll. AB, C24 | 1006 | 2 | väli y 2124…3130 |
+| poikkipalkki | 48x123 | kyll. AB, C24 | 1006 | 8 | väli y 3154…4208 |
+| poikkipalkki (seinälinja J … laatan pääty) | 48x123 | kyll. AB, C24 | 1006 | 2 | väli y 3178…4184 |
+| poikkipalkki etulattia | 48x123 | kyll. AB, C24 | 529 | 8 | etuseinän edessä x 2430…6305 |
 
 ### 2 Runko ja katto
 
@@ -155,7 +155,7 @@ Luonnos 11.12.2026. Lasketaan piirustusten geometriasta (`skriptit/luettelo.py`,
 | ankkurinaula 4,0x40 | 1816 | kpl | ankkurit 8/kpl, siteet, naulalevyt, kulmaraudat, palkkikengät |
 | palkkikenkä 48x120 | 108 | kpl | poikkipalkkien päät |
 | terassiruuvi 4,2x55 ruostumaton (A2/A4) | 811 | kpl | 2 / lauta / poikkipalkki |
-| kuumasinkitty naula 3,1x90 (pituuspalkkien yhdistäminen, rungot) | 578 | kpl | pituuspalkit 2 riviä k300 + tolpat ja juoksut |
+| kuumasinkitty naula 3,1x90 (rungot) | 400 | kpl | tolpat ja juoksut |
 | ruuvi 5x70 C4 (ruoteet vasoihin) | 168 | kpl | 2 / risteys |
 | ulkoverhousnaula / -ruuvi ruostumaton 2,5x60 | 203 | kpl | 1 / lauta / rima |
 | valokatteen kateruuvi tiivisteellä (n. 8 / m²) | 200 | kpl | määrä valmistajan ohjeen mukaan |

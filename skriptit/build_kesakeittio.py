@@ -173,10 +173,10 @@ while x > RX0 + 300:
 RAFT_X.append(RX0 + 24)
 
 # lattiarunko
-# pituuspalkit 2x48x123: etulattian etureuna + pilarilinjat (yhteiset anturat pilarien kanssa,
+# pituuspalkit 48x123 (yksinkertainen, muutettu 12.12. – ennen 2x48x123): etulattian etureuna + pilarilinjat (yhteiset anturat pilarien kanssa,
 # palkki katkaistaan pilarin kohdalla); VE2:ssa y 1046 on samalla lasiseinän alla
-LONG_Y = [FY0 + 48] + PY_END
-STRIP_REAR = FACE_B - 48                                       # etuseinän linjassa, kiinnitys laatan reunaan
+LONG_Y = [FY0 + 24] + PY_END
+STRIP_REAR = FACE_B - 24                                       # keskilinja; palkki laatan reunaa vasten, kiinnitys laatan reunaan
 CROSS_CC = 500
 FOOT_X = PX[1:]
 STRIP_FOOT_X = [STRIP_X0 + 120 + i * (X_IN - STRIP_X0 - 120) / 3 for i in range(4)]
@@ -481,7 +481,7 @@ if TER_CUT:
     NOTES_PURKU += "\n- Terassin runko ja kansi lasiseinän sisäpuolelta (betonilaatta jää)"
 NOTES_LATTIA = """#LATTIA +0.028 (runko pohjalaatan yläpinnan tasossa ±0.000)
 - Kansilauta 28x120 kyll., rako 5, pituussuuntaan
-- Pituuspalkit 2x48x123 kyll. pilarilinjoissa (katkaistaan pilarin kohdalla),
+- Pituuspalkit 48x123 kyll. pilarilinjoissa (katkaistaan pilarin kohdalla),
   poikkipalkit 48x123 k500 väliin
 - Etulattia seinälinjasta 625 (5 lautaa), askelma kuistilta seinälinjassa __STEP__
 - Runko alkaa laatan reunasta: terassin kohdalla laatan päädystä,
@@ -658,11 +658,10 @@ v2.pl([(-65, -65), (SLAB_X1, -65), (SLAB_X1, TSLAB_Y1), (WALL_J, TSLAB_Y1), (WAL
       "K-EXIST", closed=True)
 v2.text("terassilaatta", 5880, 800, h=TH * 0.8, layer="K-EXIST", align=TA.MIDDLE_CENTER)
 new_floor_outline(v2)
-# pituuspalkit 2x48x123
+# pituuspalkit 48x123
 for y in LONG_Y:
     x0 = WALL_J if y > TSLAB_Y1 else (STRIP_X0 if y < FACE_B else SLAB_X1)
-    v2.rect(x0, y - 48, KX1, y + 48, "K-FRAME")
-    v2.line((x0, y), (KX1, y), "K-FRAME")
+    v2.rect(x0, y - 24, KX1, y + 24, "K-FRAME")
     if y > FACE_B:                                             # kiinnitys laatan reunaan
         v2.rect(x0 - 6, y - 70, x0 + 60, y + 70, "K-STEEL")
 # reunapalkki 48x123 terassilaatan takareunaan (seinälinjasta laatan päätyyn)
@@ -677,14 +676,14 @@ if KX1 - 24 - xs[-1] > 100:
 xs_rear = [WALL_J + 24, (WALL_J + SLAB_X1) / 2 + 12]          # seinälinjan ja laatan päädyn välillä
 for a, b in zip(LONG_Y, LONG_Y[1:]):
     for x in xs:
-        v2.rect(x - 24, a + 48, x + 24, b - 48, "K-FRAME")
+        v2.rect(x - 24, a + 24, x + 24, b - 24, "K-FRAME")
     if b > TSLAB_Y1:
-        lo = a + 48 if a > TSLAB_Y1 else TSLAB_Y1 + 48
+        lo = a + 24 if a > TSLAB_Y1 else TSLAB_Y1 + 48
         for x in xs_rear:
-            v2.rect(x - 24, lo, x + 24, b - 48, "K-FRAME")
+            v2.rect(x - 24, lo, x + 24, b - 24, "K-FRAME")
 x = STRIP_X0 + 24
 while x < SLAB_X1:
-    v2.rect(x - 24, LONG_Y[0] + 48, x + 24, STRIP_REAR - 24, "K-FRAME")
+    v2.rect(x - 24, LONG_Y[0] + 24, x + 24, STRIP_REAR - 24, "K-FRAME")
     x += CROSS_CC
 # perustukset
 v2.pl(U, "K-FOOT", closed=True)                                # anturapalkin varsi (arkki 4)
@@ -707,7 +706,7 @@ v2.line((7300, 3650), (8500, 3650), "K-DECK")
 v2.pl([(8350, 3720), (8500, 3650), (8350, 3580)], "K-DECK")
 v2.text("kansilaudoitus 28x120 kyll., rako 5, pituussuuntaan", 6400, FY0 - 900 - 4.8 * TH, layer="K-DECK")
 v2.text("(terassin kohdalla laatan päätyyn, sen takana seinälinjaan J)", 6400, FY0 - 900 + 1.6 * TH, layer="K-FRAME")
-v2.text("pituuspalkit 2x48x123 kyll. pilarilinjoissa, laatan reunaan kulmateräksillä", 6400, FY0 - 900,
+v2.text("pituuspalkit 48x123 kyll. pilarilinjoissa, laatan reunaan kulmateräksillä", 6400, FY0 - 900,
         layer="K-FRAME")
 v2.text(f"poikkipalkit 48x123 kyll. pituuspalkkien väliin k{CROSS_CC}, palkkikengät", 6400,
         FY0 - 900 - 1.6 * TH, layer="K-FRAME")
@@ -1076,7 +1075,7 @@ v8.rect(-53, FLOOR_BOT - 6, 53, FLOOR_BOT, "K-STEEL")
 v8.rect(-48, FLOOR_BOT, 48, 0, "K-FRAME")
 v8.line((0, FLOOR_BOT), (0, 0), "K-FRAME")
 v8.rect(-w8 + 100, 0, w8 - 100, FLOOR_TOP, "K-DECK")
-side_text(v8, w8 + 60, 120, [("pituuspalkki 2x48x123 kyll.", "K-FRAME"),
+side_text(v8, w8 + 60, 120, [("pituuspalkki 48x123 kyll.", "K-FRAME"),
                              ("säädettävä teräsjalka + U-kenkä,", "K-STEEL"),
                              ("kiinnitys harkkoon 2 x M10", "K-STEEL"),
                              (f"harkko {HB}x{HB}x100 eristeen päällä,", "K-CONC"),

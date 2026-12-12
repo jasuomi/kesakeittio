@@ -114,7 +114,7 @@ def beam_top(y):
 
 def long_y(ve2):
     """pituuspalkit: etulattian etureuna + pilarilinjat"""
-    return [FY0 + 48] + PY_END
+    return [FY0 + 24] + PY_END
 
 
 def rafter_trib():
@@ -1058,7 +1058,7 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     tulos["kansivaihtoehdot"] = rivit
     # poikkipalkit
     vali = max(b - a for a, b in zip(LY, LY[1:]))
-    L = vali - 96
+    L = vali - 48
     poikki = Sec("48x123", 48, 123, C24, sc="SC3")
     q = k.gQ * O("q_lattia") * CROSS_CC / 1000 + k.gG * O("g_lattia") * CROSS_CC / 1000
     M_q = q * L ** 2 / 8
@@ -1072,18 +1072,19 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
     r.tarkista("L6", "poikkipalkki, taipuma (ominais, välitön)", w, L / 400, "mm", "raja L/400")
     r()
     # pituuspalkit
-    pit = Sec("2x48x123", 48, 123, C24, n=2, sc="SC3")
+    pit = Sec("48x123", 48, 123, C24, sc="SC3")                   # 12.12.: yksinkertainen (ennen 2x48x123)
     tribs = []
     for i, y in enumerate(LY):
         lo = FY0 if i == 0 else (LY[i - 1] + y) / 2
         hi = FY1 if i == len(LY) - 1 else (y + LY[i + 1]) / 2
         tribs.append(hi - lo)
     tw = max(tribs[1:])
-    r(f"Pituuspalkit 2x48x123 kyll., suurin kuormitusleveys {tw:.0f} mm. Tukilinjat: terassin kohdalla laatan pääty "
+    r(f"Pituuspalkit 48x123 kyll. (yksinkertainen, muutettu 12.12.2026 – ennen 2x48x123), suurin kuormitusleveys {tw:.0f} mm. Tukilinjat: terassin kohdalla laatan pääty "
       f"x {SLAB_X1} + anturat x {', '.join(f'{v:.0f}' for v in PX[1:])}; sen takana seinälinja J x {WALL_J} + "
       f"anturat x {X_IN:.0f}, {', '.join(f'{v:.0f}' for v in PX[1:])}.")
     r()
     Rmax_lattia, Rmax_laatta, Mmax, wmax, R_etu = 0, 0, 0, 0, 0
+    Vmax_p = 0
     tukilinjat = [[SLAB_X1] + PX[1:], [WALL_J, X_IN] + PX[1:]]
     if ve2:                                                         # etureuna: vain pilarianturat
         tukilinjat.append([SLAB_X1] + PXF2)
@@ -1098,6 +1099,7 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
             return [], q
         e = verho(x0l, x1l, tuet_l, pit.EI, lk)
         Mmax = max(Mmax, e["Mmax"].max(), -e["Mmin"].min())
+        Vmax_p = max(Vmax_p, e["V"].max())
         Rv = max(v for s, v in e["Rmax"].items() if s != x0l)
         if li < 2:
             Rmax_lattia = max(Rmax_lattia, Rv)
@@ -1108,6 +1110,13 @@ def mitoita(ve, sk, rap=None, palkki_sec=None):
         wmax = max(wmax, max(wmax_valilla(sk_, a, b) for a, b in zip(tuet_l, tuet_l[1:])))
     r.tarkista("L7", "pituuspalkki, taivutus", Mmax / pit.W, fd(C24, "fm", "SC3") * kh(C24, 123), "MPa",
                f"M_Ed = {Mmax / 1e6:.2f} kNm")
+    fvd = fd(C24, "fv", "SC3")
+    r.tarkista("L9", "pituuspalkki, leikkaus", 1.5 * Vmax_p / (0.67 * pit.b * pit.h), fvd, "MPa",
+               f"V_Ed = {Vmax_p / 1000:.1f} kN, k_cr = 0,67")
+    l_tuki = 100                                                    # säädettävän jalan U-kengän pohja 48 x 100
+    sig_t = max(Rmax_lattia, R_etu) / (pit.b * (l_tuki + 2 * 30))
+    r.tarkista("L10", "pituuspalkki, tukipaine teräsjalan U-kengällä (48 x 100)", sig_t,
+               1.5 * fd(C24, "fc90", "SC3"), "MPa", "l_ef = 100 + 2 x 30, k_c,90 = 1,5")
     Lmax = max(b_ - a_ for tl in tukilinjat for a_, b_ in zip(tl, tl[1:]))
     r.tarkista("L8", "pituuspalkki, taipuma (ominais, välitön)", wmax, Lmax / 400, "mm",
                f"raja L/400, L = {Lmax:.0f}")
@@ -1256,7 +1265,7 @@ def selostus(tulokset, herkkyys):
     s("- **Jäykistys**: kattotason X-tuulisiteet 40x2 molemmissa lappeissa (levyrakenne) tukeutuvat hirsipäätyyn J "
       "(kannakkeet, 1. vasan välikappaleet, nurkkalevy) ja päädyssä vetotankoihin ø12 kahdessa uloimmassa "
       "pilarivälissä. Pituussuunnassa lisäksi takaseinän vanerijäykistys. Pilarit nivelellisiä.")
-    s("- **Lattia**: kansilauta 28x120 → poikkipalkit 48x123 k500 → pituuspalkit 2x48x123 → laatan reuna ja "
+    s("- **Lattia**: kansilauta 28x120 → poikkipalkit 48x123 k500 → pituuspalkit 48x123 → laatan reuna ja "
       "pilarianturat; runko kyllästetty, tuulettuva.")
     s()
     s("## 2 Suunnitteluperusteet")
@@ -1331,6 +1340,10 @@ def selostus(tulokset, herkkyys):
       "teräsjalat. Sorapatja ja eriste ulottuvat riittävän kauas (tilaajan tieto); eriste Finnfoam F-300.")
     s("- Lattian pituuspalkit siirretty pilarilinjoihin (y −8 / 1046 / 2100 / 3154 / 4208 + etulattian "
       "etureuna), jotta pilari ja palkki tukeutuvat samaan anturaan; palkki katkaistaan pilarin kohdalla.")
+    s("- **Pituuspalkit yksinkertaisiksi 48x123** (12.12.2026, ennen 2x48x123): taivutus, leikkaus, taipuma ja "
+      "tukipaine teräsjalan päällä riittävät (L7–L10). Poikkipalkkien palkkikengät pituuspalkin molemmin puolin: "
+      "vastakkaisten kenkien naulat eivät saa osua toisiinsa (ankkurinaula 4,0x35 tai kengät porrastettuina "
+      "naulareikien mukaan); säädettävän jalan U-kenkä 48 leveälle palkille.")
     s()
     s("## 6 Puuttuvat lähtötiedot (vaikutus laskelmaan)")
     s()

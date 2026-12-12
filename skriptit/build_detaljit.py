@@ -592,7 +592,7 @@ def det_K5(ox, oy, colx):
         v.line((uu, -115), (uu, -60), "K-BOLT")
     v.level(-290, 28, "+0,028", 100)
     callouts(v, [(150, 14, "kansilauta 28x120", "K-DECK"),
-                 (250, -60, "pituuspalkki 2x48x123 kyll., rako 10", "K-FRAME"),
+                 (250, -60, "pituuspalkki 48x123 kyll., rako 10", "K-FRAME"),
                  (4, -60, f"kulmateräs L100x100x8, pituus 120,\n2 x betoniruuvi ø10 (h_ef ≥ 60),\n"
                   f"4 x ruuvi 6x60 palkkiin; R_Ed = {KN(F['R_laatta'])} kN", "K-STEEL"),
                  (-150, -150, "laatan reuna (olemassa),\nkunto tarkistetaan", "K-CONC")], colx, oy + 120)
