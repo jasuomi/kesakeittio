@@ -95,7 +95,9 @@ ROOF_BUILD = BATTEN + SHEET + RAFTER_H / COS           # pystymitta katon pinnas
 NOTCH = 30
 EDGE_B, PURL_B, RIDGE_B = 123, 225, 225     # reunapalkki C24, väli- ja harjapalkit GL30c
 EAVE_Y0, EAVE_Y1 = -600, 4800
-RX0, RX1 = 5650, KX1 + 500      # katon alku hirsien päiden jälkeen .. päätyräystäs
+PAATY_RAYS = 535                # päätyräystään ulkoreuna seinäpinnasta, sama kuin saunassa (x −65 → −600; 12.12.)
+RX0 = 5650                      # katon alku hirsien päiden jälkeen
+RX1 = X_OUT + P / 2 + (48 + 22 + 22) + PAATY_RAYS - 22   # päätyräystäs: kolmion verhouksen pinnasta, otsalauta 22 ulkopuolella
 BEAM_X0 = WALL_J                # harja- ja välipalkit alkavat hirsipäädystä (teräskannake)
 EDGE_X0 = 5700                  # reunapalkit alkavat nurkkaulokkeiden jälkeen
 
@@ -714,6 +716,12 @@ v2.text("perustukset (anturapalkki ja harkot): arkki 4",
 v2.chain_h([WALL_J, X_IN] + FOOT_X, FY1, FY1 + 450)
 v2.chain_h([STRIP_X0] + STRIP_FOOT_X[1:], FY0, FY0 - 450)
 v2.chain_v(KX1, LONG_Y, KX1 + 600)
+# tiskiallas ja vesipiste takanurkassa J-päädyn vieressä (tilaajan tieto 11.12.2026); läpiviennit palkkien väliin
+SINK_X0, SINK_X1, SINK_Y1 = LOG_END + 48, LOG_END + 48 + 1200, FY1 - 34 - 98
+v2.rect(SINK_X0, SINK_Y1 - 600, SINK_X1, SINK_Y1, "K-HIDDEN")
+v2.rect(SINK_X0 + 100, SINK_Y1 - 500, SINK_X0 + 550, SINK_Y1 - 100, "K-HIDDEN")
+v2.text("tiskiallas ja vesipiste", (SINK_X0 + SINK_X1) / 2, SINK_Y1 - 760, h=TH * 0.6, layer="K-TEXT",
+        align=TA.TOP_CENTER)
 title("2  LATTIARUNKO JA PERUSTUKSET 1:50", 750, 13900,
       "rungon yläpinta ±0.000 = pohjalaatan yläpinta, lattia (kansilauta) +0.028")
 
@@ -894,7 +902,7 @@ v5.rect(6000, eave - ROOF_BUILD, RX1, eave, "K-ROOF")
 v5.pl([(6000, eave), (6000, K_RIDGE), (RX1, K_RIDGE), (RX1, eave)], "K-ROOF")
 v5.rect(RX1 - 48, eave, RX1, K_RIDGE, "K-ROOF")
 v5.rect(6000, EDGE_BOT, RX1 - 48, beam_top(PR), "K-BEAM")
-cladding(v5, LOG_END, KX1, beam_top(PR))                        # ulkoverhous pilarien ja palkin ulkopuolella
+cladding(v5, LOG_END, X_OUT + P / 2, beam_top(PR))              # ulkoverhous pilarien ulkopuolella päätypilarin ulkopintaan asti
 for x in PXR:
     v5.rect(x - P / 2, 0, x + P / 2, EDGE_BOT, "K-HIDDEN")
 v5.level(KX1 + 200, FLOOR_TOP, "+0.028 lattia")
@@ -1139,3 +1147,7 @@ print(f"VE{VE}: glass wall modules {[round(b - a) for a, b in GW_MODS]}, door to
       f"front posts {[round(x) for x in PXF]}")
 print(f"edge beam bottom {EDGE_BOT:.0f}, eave {eave:.0f}, posts x {[round(x) for x in PX]}, "
       f"posts y {[round(y) for y in PY_END]}, long beams {[round(y) for y in LONG_Y]}, rafters {len(RAFT_X)}")
+if VE == "2A":                                                  # puutavara- ja materiaaliluettelo (valittu VE2A)
+    import types  # noqa: E402
+    import luettelo  # noqa: E402
+    luettelo.kirjoita(types.SimpleNamespace(**globals()), ST)

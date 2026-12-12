@@ -150,7 +150,8 @@
   const GW_Y = PU1, MUL = 90;                                        // VE2 lasiseinä välipalkin linjassa
   const MAIN_RIDGE = 3300, MAIN_T = 130, K_RIDGE = 3130;
   const ROOF_BUILD = 50 + 98 / COS, NOTCH = 30;
-  const RX0 = 5650, RX1 = KX1 + 500, EAVE0 = -600, EAVE1 = 4800;
+  const PAATY_RAYS = 535;                                           // päätyräystäs kolmion pinnasta, kuten saunassa
+  const RX0 = 5650, RX1 = X_OUT + P2 + 92 + PAATY_RAYS - 22, EAVE0 = -600, EAVE1 = 4800;
   const ktop = y => K_RIDGE - Math.abs(y - YC) * TAN;
   const mtop = y => MAIN_RIDGE - Math.abs(y - YC) * TAN;
   const beamTop = y => ktop(y) - ROOF_BUILD + NOTCH;
@@ -400,16 +401,17 @@
   // ---------------------------------------------------------------- takaseinä umpi, pääty ja etusivu lasitettu
   const CL = groups.clad, RF = groups.rearframe, W = groups.glazing;
   const rearTop = beamTop(PR);
+  const REAR_X1 = X_OUT + P2;                                          // takaseinä päättyy päätypilarin ulkopintaan
   for (let z = 0; z < rearTop - 20; z += 100)
-    box(CL, LOG_END, KX1, FY1 - 22, FY1, z + 4, Math.min(z + 96, rearTop), mat.stain);
+    box(CL, LOG_END, REAR_X1, FY1 - 22, FY1, z + 4, Math.min(z + 96, rearTop), mat.stain);
   // takaseinän rankarunko 48x98 k600 ja jäykistävä havuvaneri 12 mm verhouksen alla
   const studY0 = FY1 - 34 - 98, studY1 = FY1 - 34, studTop = rearTop - 123;
   box(RF, LOG_END, LOG_END + 48, studY0, studY1, 0, studTop, mat.frame);
-  for (let x = LOG_END + 600; x < KX1 - 60; x += 600)
+  for (let x = LOG_END + 600; x < REAR_X1 - 60; x += 600)
     if (PX.every(px => Math.abs(px - x) > 110)) box(RF, x - 24, x + 24, studY0, studY1, 48, studTop - 48, mat.frame);
-  box(RF, LOG_END, KX1 - 2 * P2, studY0, studY1, 0, 48, mat.frame);
-  box(RF, LOG_END, KX1 - 2 * P2, studY0, studY1, studTop - 48, studTop, mat.frame);
-  box(RF, LOG_END, KX1, FY1 - 34, FY1 - 22, 0, rearTop, mat.ply);
+  box(RF, LOG_END, X_OUT - P2, studY0, studY1, 0, 48, mat.frame);
+  box(RF, LOG_END, X_OUT - P2, studY0, studY1, studTop - 48, studTop, mat.frame);
+  box(RF, LOG_END, REAR_X1, FY1 - 34, FY1 - 22, 0, rearTop, mat.ply);
   const GF = 45, under = y => ktop(y) - ROOF_BUILD;
   // päätyseinän lasit pilarien välissä vasojen alapintaan asti
   // päädyn liukuovet lattian päällä pilarien ulkopuolella, ylätuki 48x98 reunapalkkien tasolla,

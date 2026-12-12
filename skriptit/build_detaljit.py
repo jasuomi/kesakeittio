@@ -13,6 +13,7 @@ import os
 import sys
 
 import ezdxf
+from ezdxf import bbox
 from ezdxf.enums import TextEntityAlignment as TA
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +28,7 @@ N_SHEETS = 7
 SCALE = 10
 PAGE_W, PAGE_H = 420 * SCALE, 297 * SCALE
 TH, TH_T, TH_SHEET = 2.5 * SCALE, 3.5 * SCALE, 5 * SCALE
-PVM = "11.12.2026"
+PVM = "12.12.2026"
 
 # ---------------------------------------------------------------- geometria ja voimat
 RAP, T = st.mitoita("VE2", st.O("sk"))
@@ -35,7 +36,7 @@ PAL = st.PALKKI                                  # GL30c 90x225
 PB, PH = PAL.b, PAL.h
 P = st.P                                         # pilari 115
 COS, TAN = st.COS, st.TAN
-LOG_T = st.O("t_hirsi")                          # 130
+LOG_T = st.O("t_hirsi")                          # 150 (mitattu 11.12.)
 LOG_H = 112                                      # hirsikerroksen korkeus (oletus, mitataan)
 TOP_PU1 = st.beam_top(st.PU1)
 TOP_YC = st.beam_top(st.YC)
@@ -90,15 +91,47 @@ def start_sheet():
 
 
 def text(s, x, y, h=TH, layer="K-TEXT", align=TA.BOTTOM_LEFT, rot=0):
-    msp.add_text(s, height=h, rotation=rot, dxfattribs={"layer": layer, "style": "OpenSans"}
-                 ).set_placement((x, y), align=align)
+    e = msp.add_text(s, height=h, rotation=rot, dxfattribs={"layer": layer, "style": "OpenSans"})
+    e.set_placement((x, y), align=align)
+    return e
+
+
+TITLE_IDS = set()                                # otsikon osat: place() siirtää ne solun yläreunaan
 
 
 def title(s, x, y, sub=None):
-    text(s, x, y, TH_T)
-    msp.add_line((x, y - 12), (x + len(s) * TH_T * 0.62, y - 12), dxfattribs={"layer": "K-TEXT"})
+    ents = [text(s, x, y, TH_T)]
+    ents.append(msp.add_line((x, y - 12), (x + len(s) * TH_T * 0.62, y - 12), dxfattribs={"layer": "K-TEXT"}))
     if sub:
-        text(sub, x, y - 52, TH * 0.9)
+        ents.append(text(sub, x, y - 52, TH * 0.9))
+    TITLE_IDS.update(id(e) for e in ents)
+
+
+def place(cell, fn, *args, center=True):
+    """piirrä detalji ja siirrä se soluun (x0, y0, x1, y1): otsikko solun yläreunaan, kuva + viittaukset
+    otsikon alle vaakasuunnassa keskitettynä; tarkistaa, että sisältö mahtuu soluun"""
+    n0 = len(msp)
+    TITLE_IDS.clear()
+    fn(*args)
+    ents = list(msp)[n0:]
+    tit = [e for e in ents if id(e) in TITLE_IDS]
+    body = [e for e in ents if id(e) not in TITLE_IDS]
+    x0, y0, x1, y1 = cell
+    top = y1 - (130 if tit else 0)
+    bb = bbox.extents(body, fast=False)
+    bw, bh = bb.size.x, bb.size.y
+    assert bw <= x1 - x0 + 1 and bh <= top - y0 + 1, (f"{fn.__name__}: sisältö {bw:.0f} x {bh:.0f} ei mahdu soluun {x1 - x0} x {top - y0:.0f}")
+    dx = x0 + ((x1 - x0 - bw) / 2 if center else 0) - bb.extmin.x
+    dy = top - bb.extmax.y                                   # kuva heti otsikon alle
+    for e in body:
+        e.translate(dx, dy, 0)
+    if tit:
+        t0 = tit[0].dxf.insert
+        tw = bbox.extents(tit, fast=False).size.x
+        tx, ty = x0 + ((x1 - x0 - bw) / 2 if center else 0), y1 - TH_T
+        tx = max(x0, min(tx, x1 - tw))                       # otsikko ei yli solun reunan
+        for e in tit:
+            e.translate(tx - t0.x, ty - t0.y, 0)
 
 
 def finish_sheet(no, content):
@@ -113,7 +146,7 @@ def finish_sheet(no, content):
     for t_, x, y, h in (("KESÄKEITTIÖ VE2A - SAUNAN PÄÄTY", tb[0] + 40, tb[3] - 90, TH_SHEET * 0.8),
                         (content, tb[0] + 40, tb[3] - 180, TH_T),
                         ("VE2A: lasiseinä välipalkin linjassa, terassi katkaistu", tb[0] + 40, tb[1] + 120, TH),
-                        (f"Luonnos {PVM}, 1:10 ja 1:5 (A3). Voimat: rakennesuunnitelma/statiikkalaskelma.md",
+                        (f"Luonnos {PVM}, 1:10 ja 1:5 (A3). Voimat: statiikkalaskelma.md",
                          tb[0] + 40, tb[1] + 40, TH * 0.85),
                         ("ARKKI", tb[2] - 270, tb[1] + 130, TH), (f"{no}/{N_SHEETS}", tb[2] - 270, tb[1] + 30,
                                                                   TH_SHEET)):
@@ -310,11 +343,11 @@ def det_K1_side(ox, oy, colx):
     for zz in (50, 115):
         v.bolt_end(100, zz, 12)
     v.dim_h(-LOG_T, 0, -200, -60)
-    v.dim_h(10, 120, -8, -110, "110")
+    v.dim_h(10, 120, -8, -170, "110")
     v.dim_v(0, PH, 400, 70)
     v.dim_v(-130, 180, 0, -330)
     v.level(180, PH, lv(TOP_PU1), 180)
-    callouts(v, [(-LOG_T / 2, 340, f"hirsipääty J (olemassa), t = {LOG_T} (oletus, mitataan)", "K-LOG"),
+    callouts(v, [(-LOG_T / 2, 340, f"hirsipääty J (olemassa), t = {LOG_T} (mitattu)", "K-LOG"),
                  (5, 170, "taustalevy 200x310x10", "K-STEEL"),
                  (135, 150, "sivulevyt 2 kpl 130x150x6", "K-STEEL"),
                  (100, 115, "2 x M12 8.8 palkin ja sivulevyjen läpi, 90 palkin\npäästä, 50 ja 115 alapinnasta (nosto, aksiaalivoima)", "K-BOLT"),
@@ -345,8 +378,8 @@ def det_K1_front(ox, oy, colx):
         w.bolt_end(yy, 120, 16)
     for zz in (50, 115):
         w.bolt_h(-PB / 2 - 20, PB / 2 + 20, zz, 12)
-    w.dim_h(-100, 100, -130, -60)
-    w.dim_h(-55, 55, -70, -130)
+    w.dim_h(-100, 100, -130, -110)
+    w.dim_h(-55, 55, -70, -170)
     w.dim_h(-73, 73, 120, 290 + 0)
     w.dim_v(-70, 120, -100, -60)
     callouts(w, [(-220, 340, "hirsikerrokset (olemassa)", "K-LOG"),
@@ -380,7 +413,7 @@ def det_K3(ox, oy, colx):
                  (PB / 2 + 22, 50, "2 x M12 8.8 palkin läpi", "K-BOLT"),
                  (P / 2 + 22, -160, "2 x M12 8.8 pilarin läpi,\n≥ 90 pilarin yläpäästä, väli 70", "K-BOLT"),
                  (0, -300, "pilari GL30c 115x115", "K-POST"),
-                 (0, PH - 40, f"välipalkki {PAL.nimi}, jatkuu yli\n(uloke päätyräystääseen 660)", "K-BEAM")],
+                 (0, PH - 40, f"välipalkki {PAL.nimi}, jatkuu yli\n(uloke päätyräystääseen {st.RX1 - 48 - st.X_OUT:.0f})", "K-BEAM")],
              colx, oy + PH + 40)
     title("5.3  K3 VÄLI-/HARJAPALKKI PÄÄTYPILARIN PÄÄLLÄ 1:10", 150, 1420, "näkymä päädystä; sivusta pultit "
           "porrastettu ±30")
@@ -388,10 +421,10 @@ def det_K3(ox, oy, colx):
 
 def sheet5():
     start_sheet()
-    det_K1_side(560, 1990, 1460)
-    det_K1_front(2700, 1990, 3260)
-    det_K3(450, 860, 800)
-    notes(2150, 1430, ["#K1 mitoitusvoimat (kannake hirsipäätyyn)",
+    place((110, 1440, 2050, 2870), det_K1_side, 560, 1990, 1460)
+    place((2150, 1440, 4090, 2870), det_K1_front, 2700, 1990, 3260)
+    place((110, 110, 2050, 1380), det_K3, 450, 860, 800)
+    place((2200, 640, 4090, 1380), notes, 2150, 1430, ["#K1 mitoitusvoimat (kannake hirsipäätyyn)",
                        f"pystykuorma V_Ed = {KN(F['V_J'])} kN (välipalkki), nosto {KN(F['up_J'])} kN",
                        f"aksiaalivoima N_Ed = ±{KN(F['N_J'])} kN (tuuli päätyyn)",
                        f"M16 hirteen F_v,Rd = {KN(F['FvRd'])} kN/pultti; 4 pulttia, leikkaus + veto "
@@ -406,7 +439,7 @@ def sheet5():
                        "#Yleistä",
                        "Teräsosat S355 kuumasinkitty, pultit 8.8 HDG aluslevyin.",
                        "Valmistajan tuotteita voi käyttää, kun kapasiteetti ≥ mitoitusvoima.",
-                       "Luonnos - rakennesuunnittelija tarkistaa."], 1850)
+                       "Luonnos - rakennesuunnittelija tarkistaa."], 1850, center=False)
     finish_sheet(5, "Liitosdetaljit: palkkien kannake ja pilarihattu")
 
 
@@ -439,7 +472,7 @@ def det_edge(ox, oy, colx):
     v.pl([(u0, top(u0) + 50), (u1, top(u1) + 50)], "K-ROOF")
     v.rect(u0 - 22, bot(u0) - 20, u0, top(u0) + 10, "K-FRAME")
     v.steel(24, EDGE_H, 27, EDGE_H + 70)
-    v.dim_v(0, EDGE_H, -30, -60)
+    v.dim_v(0, EDGE_H, -P / 2, -150)
     v.level(P / 2 + 40, 0, lv(zt) + " pilarin yläpää", 140)
     callouts(v, [(300, top(300) + 50, "valokate, ruoteet 25x50 (jako katteen mukaan)", "K-ROOF"),
                  (500, top(500) - 20, "vasa 48x98 C24 k900, lintulovi 30\nreunapalkin kohdalla", "K-RAFTER"),
@@ -462,14 +495,14 @@ def det_ridge(ox, oy, colx):
     top = lambda u: st.ktop(st.YC + u) - 50 - zt                # noqa: E731
     bot = lambda u: top(u) - 98 / COS                            # noqa: E731
     for s_ in (-1, 1):
-        ue = s_ * 650
+        ue = s_ * 450
         v.pl([(ue, top(ue)), (s_ * 3, top(s_ * 3))], "K-RAFTER")
         v.pl([(ue, bot(ue)), (s_ * PB / 2, bot(s_ * PB / 2)), (s_ * PB / 2, PH), (s_ * 3, PH), (s_ * 3, top(s_ * 3))],
              "K-RAFTER")
         v.brk_v(ue, bot(ue), top(ue), "K-RAFTER")
         v.steel(s_ * PB / 2, PH - 2, s_ * (PB / 2 + 3), PH + 60)
     v.rect(-150, top(150) - 40, 150, top(0) - 15, "K-STEEL")
-    v.pl([(-650, top(-650) + 50), (0, top(0) + 50), (650, top(650) + 50)], "K-ROOF")
+    v.pl([(-450, top(-450) + 50), (0, top(0) + 50), (450, top(450) + 50)], "K-ROOF")
     v.rect(-60, top(0) + 50, 60, top(0) + 75, "K-ROOF")
     v.level(-PB / 2 - 380, PH, lv(TOP_YC), 140)
     callouts(v, [(0, top(0) + 75, "harjalista / valokatteen harjaprofiili", "K-ROOF"),
@@ -481,7 +514,7 @@ def det_ridge(ox, oy, colx):
     title("6.2  VASAT HARJAPALKIN PÄÄLLÄ 1:10", 2130, 2860, "välipalkilla vasa jatkuu, lintulovi ja ankkuri samoin")
 
 
-def det_K4(ox_p, oy_p, colx_p, ox_s, oy_s, colx_s):
+def det_K4_plan(ox_p, oy_p, colx_p):
     av = T["anturapalkki"]["bv"]
     v = V(ox_p, oy_p, 2)                                # pohja 1:5: u = x - pilari, v = y - PR (ulos +)
     conc(v, [(-260, P / 2 - av), (260, P / 2 - av), (260, P / 2), (-260, P / 2)])
@@ -493,14 +526,18 @@ def det_K4(ox_p, oy_p, colx_p, ox_s, oy_s, colx_s):
         v.circle(uu, 0, 7, "K-BOLT")
         v.circle(uu, 0, 12, "K-BOLT")
     v.dim_h(-80, 80, -50, -50)
-    v.dim_h(-55, 55, 0, -110)
+    v.dim_h(-55, 55, 0, -220)
     v.dim_v(0, P / 2, 80, 40, "57")
-    v.dim_v(P / 2 - av, P / 2, 260, 40)
+    v.dim_v(P / 2 - av, P / 2, 260, 75)
     callouts(v, [(-200, P / 2, "varren ulkopinta = takaseinän ulkopinta", "K-CONC"),
                  (55, 0, "2 x M12 kemiallinen ankkuri palkin suuntaisesti,\nh_ef ≥ 110, reunaetäisyys 57", "K-BOLT"),
                  (-P / 2, -P / 2, "pilari 115x115 (katkoviiva)", "K-HIDDEN"),
                  (70, -50, "pohjalevy 160x100x10", "K-STEEL")], colx_p, oy_p + 160)
     title("6.3  K4 PILARIKENKÄ ANTURAPALKKIIN, POHJA 1:5", 150, 1640, "takalinja; etu- ja päätylinjalla varren keskellä")
+
+
+def det_K4_sec(ox_s, oy_s, colx_s):
+    av = T["anturapalkki"]["bv"]
     w = V(ox_s, oy_s, 2)                                # leikkaus 1:5: u = y - PR, v = z + 130
     conc(w, [(P / 2 - av, -160), (P / 2, -160), (P / 2, 0), (P / 2 - av, 0)])
     w.brk_h(P / 2 - av, P / 2, -160, "K-CONC")
@@ -525,16 +562,17 @@ def det_K4(ox_p, oy_p, colx_p, ox_s, oy_s, colx_s):
 
 def sheet6():
     start_sheet()
-    det_edge(760, 2050, 1700)
-    det_ridge(2780, 2200, 3480)
-    det_K4(650, 1200, 1300, 2650, 1020, 2950)
-    notes(150, 720, ["#Mitoitusvoimat",
+    place((110, 1700, 2300, 2870), det_edge, 760, 2050, 1700)
+    place((2400, 2100, 4090, 2870), det_ridge, 2780, 2200, 3280)
+    place((110, 700, 2300, 1620), det_K4_plan, 650, 1200, 1300)
+    place((2400, 640, 4090, 2020), det_K4_sec, 2650, 1020, 2950)
+    place((110, 110, 2300, 620), notes, 150, 720, ["#Mitoitusvoimat",
                      f"reunapilari: puristus {KN(F['N_pil_reuna'])} kN, nosto {KN(F['up_pil_reuna'])} kN "
                      "(kulma, sis. vetotangot)",
                      f"pilarikenkä K4: puristus {KN(F['N_pil'])} kN, nosto {KN(F['up_pil'])} kN, vaakavoima ≤ 2 kN",
                      f"ankkurit (EN 1992-4 yksinkertaistettu, τ_Rk oletus) {PCT('K4')};",
                      f"kattotuoliankkuri {PCT('K2')}; tarkistetaan tuotteen arvoilla",
-                     "vaihtoehto valuun asennettavat kierretangot M12 + hakaset"], 2300)
+                     "vaihtoehto valuun asennettavat kierretangot M12 + hakaset"], 2150, center=False)
     finish_sheet(6, "Liitosdetaljit: vasat, reunapalkki, pilarikenkä")
 
 
@@ -631,7 +669,7 @@ def det_gable_door(ox, oy, colx):
     v.dim_h(0, gi, 0, -170, f"{gi}")
     v.level(gi + 40, 28, "+0,028", 100)
     v.level(gi + 40, zc(zh), lv(zh), 100)
-    callouts(v, [(24, zc(zh + 260), "päätykolmio: runko 48x98 k600 lappeellaan,\nnaulausrimat 22x100 k600 (alin ylätukeen),\n"
+    callouts(v, [(24, zc(zh + 260), "päätykolmio: runko 48x98 k600 lappeellaan, yläjuoksu\n48x98 lappeen suuntaan palkkien väliin (kulmaraudat),\nnaulausrimat 22x100 k600 (alin ylätukeen),\n"
                   "peiterimalaudoitus, ei vaneria", "K-FRAME"),
                  (120, zc(zh + 3), "vesipelti yläkiskon päälle", "K-STEEL"),
                  (24, zc(zh + 70), "ylätuki 48x98 C24 pilarien ulkopinnassa,\n2 x ruuvi 8x160 / pilari", "K-BEAM"),
@@ -666,19 +704,19 @@ def det_strap(ox, oy, colx):
 
 def sheet7():
     start_sheet()
-    det_K5(450, 2500, 830)
-    det_rod(1950, 2150, 2420)
-    det_glasswall(3250, 2250, 3450)
-    det_gable_door(450, 700, 760)
-    det_strap(2050, 1100, 2700)
-    notes(2700, 560 + 380, ["#Hirsipäädyn vaakavoimat",
+    place((110, 1720, 1400, 2870), det_K5, 450, 2500, 830)
+    place((1480, 1720, 2760, 2870), det_rod, 1950, 2150, 2420)
+    place((2840, 1720, 4090, 2870), det_glasswall, 3250, 2250, 3450)
+    place((110, 110, 1700, 1660), det_gable_door, 450, 700, 760)
+    place((1780, 640, 3300, 1660), det_strap, 2050, 1100, 2700)
+    place((3360, 640, 4090, 1660), notes, 2700, 560 + 380, ["#Hirsipäädyn vaakavoimat",
                             f"y-suunta: välikappaleille ja kannakkeille {KN(F['H_J'])} kN",
                             "takareunapalkki nurkkalevyllä E/J-hirsinurkkaan",
                             "(levy 6 mm, 4 ruuvia 8x120)",
                             "#Käyttöasteet (statiikkalaskelma, kohdat 8-9)",
                             f"K5 betoniruuvit {PCT('K5')} (tuotearvot oletus)",
                             f"vetotangon pää {PCT('T1')}, ylätuen ruuvit {PCT('H3')}",
-                            f"välikappaleen kulmalevy {PCT('J4')}"], 1300)
+                            f"välikappaleen kulmalevy {PCT('J4')}"], 700, center=False)
     finish_sheet(7, "Liitosdetaljit: lattia, jäykistys, lasitukset")
 
 

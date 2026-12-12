@@ -18,8 +18,8 @@ Kesäkeittiö olemassa olevan hirsisaunan (valmistunut 1990) päätyyn J. Pohjan
 | Lattia | kansilauta 28×120 kyll. pituussuuntaan, yläpinta **+0.028**; runko yläpinta **±0.000 = laatan yläpinta** (korjattu 14.11.) |
 | Lattiarunko | pituuspalkit 2×48×123 (6 linjaa: etulattian etureuna y −642 + pilarilinjat y −8/1046/2100/3154/4208 (26.11.), katkaistaan pilarin kohdalla; kiinnitys laatan reunaan: terassin kohdalla laatan päätyyn x=6305, sen takana seinälinjaan J), poikkipalkit 48×123 k500 väliin palkkikengillä, reunapalkki terassilaatan takareunaan, perustukset: T-anturapalkki (pilarilinjat) + upotetut harkot 400×400×100 ja säädettävät teräsjalat, ks. alla |
 | Pilarit | liimapuu 115×115, takareunassa 4 (jako 966), etureunassa 3 (jako 1374, 1. pilari x 6512 eli 150 mm sisempänä terassilaatan päädystä, 26.11.), päädyssä 5 (jako 1054); **päätypilarien ulkopinta 150 mm lattian reunasta sisään** (26.11., `GABLE_IN`), pilarilinja x = 9257,5 |
-| Katto | 22,5°, harja nykyisen linjassa, yläpinta +3.130 (40 mm nykyisen katon alapinnan alla), räystäs +2.012, päätyräystäs 500; valokate, ruoteet 25×50 tai 22×100, vasat 48×98 k900 |
-| Palkit | väli- ja harjapalkit **liimapuu GL30c 90×225** (valittu 24.11., ennen 2×48×198 C24; jänne 3,79 m, uloke päätyyn 660, kiinnitys hirsipäätyyn teräskannakkeilla, välipalkin alapinta +2.342), reunapalkit C24 48×123 (alapinta +2.008, vapaa korkeus lattiasta 1980) |
+| Katto | 22,5°, harja nykyisen linjassa, yläpinta +3.130 (40 mm nykyisen katon alapinnan alla), räystäs +2.012, päätyräystäs x 9920 (12.12.: ulkoreuna 535 kolmion verhouksesta kuten saunan päädyssä, ennen x 9965 = 580 / 650 pilarilinjasta); valokate, ruoteet 25×50 tai 22×100, vasat 48×98 k900 |
+| Palkit | väli- ja harjapalkit **liimapuu GL30c 90×225** (valittu 24.11., ennen 2×48×198 C24; jänne 3,79 m, uloke päätyyn 615 (12.12., ennen 660), kiinnitys hirsipäätyyn teräskannakkeilla, välipalkin alapinta +2.342), reunapalkit C24 48×123 (alapinta +2.008, vapaa korkeus lattiasta 1980) |
 | Takaseinä | umpi koko korkeudelta rakennuksen seinään asti, rankarunko 48×98 k600 + havuvaneri 12 mm + ulkoverhous |
 | Jäykistys | kattotason X-tuulisiteet 40×2 molempiin lappeisiin; kannakkeet hirsipäätyyn myös veto/puristus/sivuttaisvoimalle; 1. vasa välikappaleilla hirsien päihin (y 1350, 2850); takareunapalkki nurkkalevyllä E/J-nurkkaan; päädyn uloimmissa väleissä vetotangot ø12 ristiin; nostoankkuroinnit; väliaikainen vinotuenta |
 
@@ -33,7 +33,7 @@ VE1 (lasitettu etusivu pilarilinjassa) ja VE2B (terassi säilyy, korotettu taso)
 
 - DXF-arkit A3 1:50 (mallitila = arkki): `kesakeittio_VE2/kesakeittio_VE2A_*`: arkki1 kattorakenne + rakennetyypit, arkki2 lattiarunko + päätyjulkisivu, arkki3 etu- ja takajulkisivu, arkki4 perustussuunnitelma + detaljit 1:20; esikatselu-PNG:t. `build_kesakeittio.py` tuo arkille 4 kuormat `statiikka.py`:stä (ajo n. 1 min).
 - 3D-malli (Claude-artifact, yksityinen): VE2A https://claude.ai/artifact/7fvkAaNTGkazSKr4kwMDiv (tiedosto `kesakeittio_VE2/kesakeittio_VE2A_3d.html`, julkaistaan `url`-parametrilla samaan linkkiin). Lähde `skriptit/kesakeittio_3d_pohja.html`; julkaisu uudelleen samaan linkkiin muutosten jälkeen.
-- Generointi: `python skriptit/build_kesakeittio.py` (oletus VE2A) ja `python skriptit/build_kesakeittio_3d.py`. Liitosdetaljit `python skriptit/build_detaljit.py` (arkit 5–7). Esikatselukuvat `python skriptit/esikatselu.py [suodatin]` (ezdxf drawing + matplotlib, A3 150 dpi).
+- Generointi: `python skriptit/build_kesakeittio.py` (oletus VE2A) ja `python skriptit/build_kesakeittio_3d.py`. Liitosdetaljit `python skriptit/build_detaljit.py` (arkit 5–7). Detaljit sijoitetaan soluihin funktiolla `place()` (otsikko solun yläreunaan, kuva ja viittaukset alle keskitettynä; skripti pysähtyy, jos detalji ei mahdu soluunsa – 12.12.). Esikatselukuvat `python skriptit/esikatselu.py [suodatin]` (ezdxf drawing + matplotlib, A3 150 dpi).
 - Rakennesuunnitelma: ks. alla.
 - Vanhentuneet: `vanhat/` (fotomontaasi ja luonnos kuvaavat vanhaa avointa, pidempää rakennetta).
 
@@ -41,7 +41,7 @@ VE1 (lasitettu etusivu pilarilinjassa) ja VE2B (terassi säilyy, korotettu taso)
 
 `rakennesuunnitelma/`: `rakenneselostus.md` + `statiikkalaskelma.md` (VE2A). Generointi `python skriptit/statiikka.py` (~40 s). Lähtötiedot, joita ei tunneta, ovat skriptin `OLETUKSET`-sanakirjassa (varovaiset arvot, merkitty OLETUS); tietojen tarkennuttua muutetaan arvot ja ajetaan uudelleen. Geometria kopioitu `build_kesakeittio.py`:stä – muutokset päivitettävä molempiin.
 
-Oletukset: s_k 2,75 kN/m² (katolla 2,2), K_FI 1,0, tuuli v_b 21 m/s maastoluokka I (q_p 0,60), nosto c_p,net −1,2 / räystäät −1,8, lattia q 2,5 kN/m² + Q 2,0 kN, XPS σ_Rd 90 kPa, hirsi t 130 mm. Laskenta: jatkuvat palkit FEM:llä ja kenttäkuormitusyhdistelmillä (vasat jatkuvia räystäältä harjalle → välipalkki saa n. 1,25 × kuorman).
+Lähtötiedot: s_k **2,5 kN/m² Äänekoski** (11.12., SFS-EN 1991-1-3 NA:n kartta; ennen oletus 2,75; katolla 2,0), K_FI 1,0, tuuli v_b 21 m/s maastoluokka I (q_p 0,60), nosto c_p,net −1,2 / räystäät −1,8, lattia q 2,5 kN/m² + Q 2,0 kN, XPS σ_Rd 90 kPa, **hirsi 150 mm, kannakkeiden kohdalla hirttä** (11.12.). Laskenta: jatkuvat palkit FEM:llä ja kenttäkuormitusyhdistelmillä (vasat jatkuvia räystäältä harjalle → välipalkki saa n. 1,25 × kuorman).
 
 Tulokset:
 - **Väli- ja harjapalkit muutettu GL30c 90×225:ksi** (24.11., käyttäjän valinta vertailun jälkeen): taivutus 54 %, taipuma 82 %. Alkuperäinen 2×48×198 ei riittänyt (106 % / 133 %). Päivitetty DXF-arkit, esikatselut, 3D-mallit (julkaistu samoihin linkkeihin) ja laskelma. Lasiseinän yläliitokseen liikevara ≥ 15 mm.
@@ -75,20 +75,20 @@ Tulokset:
   - **Korjattu detaljeihin**: vetotangon pää 2 × ruuvi 10×100 (n. 140 %, ei riittänyt) → 2 × M12 8.8 läpipultti; pilarihatun ja pilarikengän M12-pultit ≥ 90 mm pilarin päästä (EC5 a3,t ≥ 84; olivat 34–75); K1:n palkkipultit 90 mm palkin päästä (sivulevyt 130×150×6), 50 mm alapinnasta.
   - Tarkennetaan tuotevalinnan yhteydessä: ankkurin ja betoniruuvin tuotearvot, kattotuoliankkurin nostokestävyys ≥ 1,4 kN.
 
+- **Lähtötiedot ja materiaaliluettelo (11.12.2026)**: kunta Äänekoski → s_k 2,5 (käyttöasteet laskivat hieman, rakenteita ei kevennetty), hirsi 150 mm ja kannakkeiden kohdalla hirttä (K1 4 %), laattojen paksuus ja kunto kunnossa (käyttäjä). Tiskiallas ja vesipiste takanurkkaan J-päädyn viereen (keittiöstä päätyä kohti katsottuna oikealla; merkitty arkille 2, takaseinään taustapuut, läpiviennit poikkipalkkien väliin, kesäkäyttö ja tyhjennettävä). Alustavat tuotteet: valokate polykarbonaattiprofiililevy (esim. Palram Suntuf), ruoteet 22×100 lappeellaan 7 / lape (jako n. 475, laskelman raja 587), lasiseinä ja päädyn 3-ratainen liukulasiovijärjestelmä alumiinikehyksin, kemiallinen ankkuri esim. Fischer FIS EM Plus / Hilti HIT-RE 500 V4, betoniruuvi esim. Hilti HUS4-H 10 / Fischer FBS II 10. **Puutavara-, kiinnike- ja materiaaliluettelo** `rakennesuunnitelma/materiaaliluettelo.md` + `.csv` generoidaan `build_kesakeittio.py`:n lopussa (`skriptit/luettelo.py`, sama geometria kuin arkeilla; tilauspituudet first-fit-pakkauksella vakiopituuksiin). Luetteloa tehdessä havaittu: päätykolmion tolpille ei ollut yläpään kiinnitystä (päätyseinän kohdalla ei ole vasaa) → lisätty yläjuoksu 48×98 lappeen suuntaan palkkien väliin kulmaraudoin (luettelo ja detalji 7.4). Takaseinän verhoukseen suositeltu koolaus 22×50 (tuuletusrako), ei vielä piirustuksissa.
+
 ## Seuraavat vaiheet
 
-1. Lähtötietojen tarkennus → `statiikka.py` ja piirustukset uudelleen.
-2. Puutavara- ja kiinnikeluettelo; tarvittaessa runkopiirustukset (osapiirustukset, kappalemitat) ja detaljien tuotevalinnat.
+1. Tuotteiden valinta (valokate, lasitus ja liukuovet, ankkurit, betoniruuvit, kattotuoliankkuri) → tuotearvot `statiikka.py`:hin, `GABLE_IN` ovijärjestelmän mukaan, luettelo päivittyy.
+2. Tarvittaessa osapiirustukset (kappalemitat, vinot päät) ja vesi-/viemäriratkaisu.
 3. Lupaa varten pätevän rakennesuunnittelijan tarkistus ja hyväksyntä.
 
-Puuttuvat lähtötiedot (tarkennetaan myöhemmin; laskelma tehty oletuksilla):
-1. Kunta/sijainti (lumikuorma, tuuli, pakkasmäärä), ympäristön suojaisuus
-2. Maaperä (sora/hiekka/moreeni/savi/kallio), pohjavesi
-3. Mitattuna (11.12. saatu: terassilaatan koko 840 × 1740, maanpinta −0,220, terassin kansi 122, kuistin hirren alapinta ja päätyräystään korkeus): pohjalaatan ja terassilaatan paksuus, reuna-anturat ja routaeristys, kunto; **hirsipäädyn J rakenne (onko kannakkeiden kohdalla hirttä vai kevyt päätykolmio), hirren paksuus**, kunto ja korot kannakkeiden kohdalla; nykyisen katon alapinnan korko ja räystäs (valokuvan perusteella poikkeavat hieman lupapiirustuksista)
-4. Valokatteen tuote (ruodejako, paino), lasitus- ja liukuovijärjestelmä (päädyn ovien kiskoleveys → `GABLE_IN`)
-5. (selvitetty 26.11.: eriste Finnfoam F-300, sorapatja ja eriste ulottuvat riittävän kauas)
-6. Raskaat varusteet (tulisija, pizzauuni, grilli, vesipiste), talvikäyttö ja lumenpoisto
-7. Rakennuslupatilanne ja vaatiiko kunta nimetyn rakennesuunnittelijan
+Puuttuvat lähtötiedot:
+1. Maastoluokka / ympäristön suojaisuus (oletus I, varovainen)
+2. Nykyisen katon alapinnan korko etunurkasta (y −600) – rako keittiökattoon
+3. Valokatteen tuote (ruodejako, paino), lasitus- ja liukuovijärjestelmä (päädyn ovien kiskoleveys → `GABLE_IN`)
+4. Talvikäyttö ja lumenpoisto; muut raskaat varusteet (tulisija, pizzauuni, grilli) – ei nyt suunnitteilla
+5. Rakennuslupatilanne ja vaatiiko kunta nimetyn rakennesuunnittelijan; harmaavesien käsittely
 
 ## Huomioita työtavasta
 

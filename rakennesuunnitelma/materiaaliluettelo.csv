@@ -1,0 +1,114 @@
+﻿ryhmä;osa / nimike;dimensio;laatu;pituus mm;määrä;yks.;huom
+1 Lattia (painekyllästetty, AB-luokka);kansilauta;28x120;kyll. AB, terassilauta;3518;10;kpl;
+1 Lattia (painekyllästetty, AB-luokka);kansilauta;28x120;kyll. AB, terassilauta;3160;9;kpl;
+1 Lattia (painekyllästetty, AB-luokka);kansilauta;28x120;kyll. AB, terassilauta;4000;25;kpl;
+1 Lattia (painekyllästetty, AB-luokka);kansilauta;28x120;kyll. AB, terassilauta;4000;1;kpl;halkaistu leveyteen 80
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;3932;2;kpl;linja y -642
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;3102;2;kpl;linja y -642
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;150;4;kpl;linja y -8
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;1258;4;kpl;linja y -8
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;2895;2;kpl;linja y 1046
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;150;2;kpl;linja y 1046
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;3735;2;kpl;linja y 2100
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;150;2;kpl;linja y 2100
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;3735;2;kpl;linja y 3154
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;150;2;kpl;linja y 3154
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;840;2;kpl;linja y 4208
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;850;6;kpl;linja y 4208
+1 Lattia (painekyllästetty, AB-luokka);pituuspalkki (2 kpl rinnakkain);48x123;kyll. AB, C24;150;2;kpl;linja y 4208
+1 Lattia (painekyllästetty, AB-luokka);etuseinälinjan palkki laatan reunaan;48x123;kyll. AB, C24;3875;1;kpl;y −113…−65, kiinnitys K5 k ≤ 1200
+1 Lattia (painekyllästetty, AB-luokka);terassilaatan takareunan palkki;48x123;kyll. AB, C24;840;1;kpl;y 1675, 2 x K5
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki;48x123;kyll. AB, C24;538;8;kpl;väli y -642…-8
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki;48x123;kyll. AB, C24;958;8;kpl;väli y -8…1046
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki;48x123;kyll. AB, C24;958;8;kpl;väli y 1046…2100
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki (seinälinja J … laatan pääty);48x123;kyll. AB, C24;329;2;kpl;väli y 1723…2052
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki;48x123;kyll. AB, C24;958;8;kpl;väli y 2100…3154
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki (seinälinja J … laatan pääty);48x123;kyll. AB, C24;958;2;kpl;väli y 2148…3106
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki;48x123;kyll. AB, C24;958;8;kpl;väli y 3154…4208
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki (seinälinja J … laatan pääty);48x123;kyll. AB, C24;958;2;kpl;väli y 3202…4160
+1 Lattia (painekyllästetty, AB-luokka);poikkipalkki etulattia;48x123;kyll. AB, C24;457;8;kpl;etuseinän edessä x 2430…6305
+2 Runko ja katto;etureunan pilari;115x115;liimapuu GL30c;2100;3;kpl;hatun pohjalevy 8, kenkä −0,100
+2 Runko ja katto;takareunan pilari;115x115;liimapuu GL30c;2100;4;kpl;hatun pohjalevy 8, kenkä −0,100
+2 Runko ja katto;päätypilari y 1046;115x115;liimapuu GL30c;2434;1;kpl;väli-/harjapalkin alla
+2 Runko ja katto;päätypilari y 2100;115x115;liimapuu GL30c;2871;1;kpl;väli-/harjapalkin alla
+2 Runko ja katto;päätypilari y 3154;115x115;liimapuu GL30c;2434;1;kpl;väli-/harjapalkin alla
+2 Runko ja katto;väli- ja harjapalkki;90x225;liimapuu GL30c;4407;3;kpl;kannake hirsipäätyyn K1, pää 90 mm kannakkeesta
+2 Runko ja katto;reunapalkki;48x123;C24 höylätty;4172;2;kpl;etu- ja takareuna
+2 Runko ja katto;vasa (lappeittain, jatkos harjalla);48x98;C24 mitallistettu;2982;12;kpl;6 vasaparia k900, lintulovet 30
+2 Runko ja katto;ruode;22x100;UTS, lappeellaan;4270;14;kpl;7 / lape, jako n. 475 (katteen ohje)
+2 Runko ja katto;räystäslauta / otsalauta;22x150;höylätty, maalattava;4270;2;kpl;pitkät räystäät
+2 Runko ja katto;päätyräystään otsalauta;22x150;höylätty, maalattava;2972;2;kpl;x 9965
+2 Runko ja katto;1. vasan välikappale;48x98;C24;100;2;kpl;y 1350 ja 2850, kiilat
+3 Pääty: ylätuki ja päätykolmio;ylätuki (liukuovien yläkisko);48x98;C24;4224;1;kpl;pilarien ulkopinnassa
+3 Pääty: ylätuki ja päätykolmio;kolmion yläjuoksu lappeen suuntaan;48x98;C24;1066;2;kpl;palkkien väliin, kulmaraudat palkkien kylkeen
+3 Pääty: ylätuki ja päätykolmio;kolmion yläjuoksu lappeen suuntaan;48x98;C24;1043;2;kpl;palkkien väliin, kulmaraudat palkkien kylkeen
+3 Pääty: ylätuki ja päätykolmio;kolmion tolppa (lappeellaan);48x98;C24;165;1;kpl;k600, vinot yläpäät
+3 Pääty: ylätuki ja päätykolmio;kolmion tolppa (lappeellaan);48x98;C24;414;1;kpl;k600, vinot yläpäät
+3 Pääty: ylätuki ja päätykolmio;kolmion tolppa (lappeellaan);48x98;C24;662;1;kpl;k600, vinot yläpäät
+3 Pääty: ylätuki ja päätykolmio;kolmion tolppa (lappeellaan);48x98;C24;629;1;kpl;k600, vinot yläpäät
+3 Pääty: ylätuki ja päätykolmio;kolmion tolppa (lappeellaan);48x98;C24;380;1;kpl;k600, vinot yläpäät
+3 Pääty: ylätuki ja päätykolmio;kolmion tolppa (lappeellaan);48x98;C24;132;1;kpl;k600, vinot yläpäät
+3 Pääty: ylätuki ja päätykolmio;naulausrima (vaaka);22x100;UTS, lappeellaan;4167;1;kpl;z 2057
+3 Pääty: ylätuki ja päätykolmio;naulausrima (vaaka);22x100;UTS, lappeellaan;1289;1;kpl;z 2657
+5 Takaseinä (umpi);aloitustolppa hirsiä vasten;48x98;C24;2008;1;kpl;x 5630
+5 Takaseinä (umpi);rankatolppa;48x98;C24;1912;4;kpl;k600 (ei pilarien kohdalla)
+5 Takaseinä (umpi);alajuoksu (lattian päällä);48x98;kyll. AB, C24;3570;1;kpl;bitumikermi alle
+5 Takaseinä (umpi);yläjuoksu;48x98;C24;3570;1;kpl;
+5 Takaseinä (umpi);taustapuu tiskipöydälle ja hanalle;48x98;C24;552;3;kpl;tolppien väliin, h 900 / 1100 / 1400
+6 Lasiseinä (y 1046);karmitolppa / aloitustolppa;90x90;liimapuu GL30c;2293;3;kpl;1 J-päätyä vasten + 2 moduulien välissä
+4 Levyt ja verhoukset;päätykolmion aluslauta 22x100 pysty, k120;;;;16;jm;kolmio 1.8 m², UYL / UTV, pohjamaalattu
+4 Levyt ja verhoukset;päätykolmion peiterima 22x50 pysty, k120;;;;16;jm;
+4 Levyt ja verhoukset;vesipelti ylätuen ja yläkiskon päälle;;;;4,5;m;taivutettu, leveys n. 150
+4 Levyt ja verhoukset;havuvaneri 12 mm (jäykistys) 1200x2700;;;;4;kpl;takaseinä 3.69 x 2.13 m = 7.9 m²
+4 Levyt ja verhoukset;koolausrima 22x50 pysty k600 (tuuletusrako);;;;17,0;jm;suositus: verhous ei suoraan vaneriin
+4 Levyt ja verhoukset;ulkoverhouslauta vaaka 22x120 (peittävä n. 100);;;;86;jm;UTV/UYL, pohjamaalattu
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);K1 kannake hirsipäätyyn: taustalevy 200x310x10 + hylly + sivulevyt 2 x 130x150x6, hitsit a4;;;;3;kpl;detaljit 5.1–5.2
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);K1 aluslevy 60x60x6 (hirren sisäpinta);;;;12;kpl;
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);K3 pilarihattu GL-palkille: pohjalevy 130x130x8 + sivulevyt 6;;;;3;kpl;detalji 5.3
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);K3 pilarihattu reunapalkille: pohjalevy + sivulevyt 6;;;;7;kpl;detalji 6.1
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);K4 pilarikenkä: pohjalevy 160x100x10 + keskilevy 8;;;;10;kpl;detaljit 6.3–6.4
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);K5 kulmateräs L100x100x8, pituus 120;;;;11;kpl;detalji 7.1 (7) + etuseinälinjan palkki (4)
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);vetotangon päälevy 80x160x8 + korvake;;;;8;kpl;detalji 7.2
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);välikappaleen kulmalevy 6 mm;;;;2;kpl;detalji 7.5
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);takareunapalkin nurkkalevy 6 mm (E/J-hirsinurkka);;;;1;kpl;
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);lasiseinän U-profiili 100x60x5;;;;3,8;m;detalji 7.3
+7 Teräsosat (valmistettavat, S355, kuumasinkitty);kolmion yläjuoksun kulmarauta 90x90x40 (vakiotuote);;;;8;kpl;
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);pultti M16x200 8.8 HDG + mutteri + aluslevy (K1, hirren läpi);;;;12;kpl;"hirsi 150 mm; tarkistetaan työmaalla"
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);pultti M12x130 8.8 HDG + 2 aluslevyä + mutteri (palkin läpi K1, K3);;;;12;kpl;
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);pultti M12x150 8.8 HDG + 2 aluslevyä + mutteri (pilarin läpi K3, vetotangon päät);;;;36;kpl;
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);pultti M12x140 8.8 HDG + 2 aluslevyä + mutteri (pilarikenkä K4);;;;20;kpl;
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);pultti M10x80 8.8 HDG + aluslevyt + mutteri (reunapalkin hattu);;;;7;kpl;
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);kierretanko M12 8.8 HDG, pituus 170 + mutteri + aluslevy (kemiallinen ankkuri K4);;;;20;kpl;h_ef ≥ 110
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);injektiomassa (epoksi/vinyyliesteri), patruuna n. 300–400 ml;;;;1;kpl;"esim. Fischer FIS EM Plus tai Hilti HIT-RE 500 V4; ks. kohta 10"
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);betoniruuvi ø10, h_ef ≥ 60 (K5);;;;22;kpl;esim. Hilti HUS4-H 10 tai Fischer FBS II 10
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);betoniruuvi ø6x60 kansilaudan päihin laatan kohdalla;;;;20;kpl;+ kumialuslevyt
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);ruuvi 6x60 (K5 kulmateräs palkkiin);;;;44;kpl;
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);ruuvi 8x160 (ylätuki pilariin);;;;10;kpl;kanta ≥ 20
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);ruuvi 8x120 (välikappaleet, nurkkalevy);;;;8;kpl;
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);vetotanko M12 kierretanko (4.6) HDG + 2 haarukkapäätä + kiristin;;;;4;kpl;päädyn uloimmat välit, F_Ed 5.8 kN
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);kattotuoliankkuri (K2), nostokestävyys ≥ 1,4 kN;;;;46;kpl;GL-palkeilla 2 / risteys, reunapalkeilla 1
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);teräsvanne 40x2 rei'itetty (tuulisiteet);;;;26,4;m;8 sidettä à 3.18 m
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);vanteen kiristin;;;;8;kpl;
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);naulalevy harjalle (vasapari molemmin puolin);;;;12;kpl;esim. 100x200
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);ankkurinaula 4,0x40;;;;1816;kpl;ankkurit 8/kpl, siteet, naulalevyt, kulmaraudat, palkkikengät
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);palkkikenkä 48x120;;;;108;kpl;poikkipalkkien päät
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);terassiruuvi 4,2x55 ruostumaton (A2/A4);;;;811;kpl;2 / lauta / poikkipalkki
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);kuumasinkitty naula 3,1x90 (pituuspalkkien yhdistäminen, rungot);;;;578;kpl;pituuspalkit 2 riviä k300 + tolpat ja juoksut
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);ruuvi 5x70 C4 (ruoteet vasoihin);;;;168;kpl;2 / risteys
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);ulkoverhousnaula / -ruuvi ruostumaton 2,5x60;;;;203;kpl;1 / lauta / rima
+8 Kiinnikkeet (kuumasinkitty tai ruostumaton);valokatteen kateruuvi tiivisteellä (n. 8 / m²);;;;200;kpl;määrä valmistajan ohjeen mukaan
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);betoni T-anturapalkki (jalka + varsi);;;;1,09;m³;jalka 0.66 + varsi 0.34 m³ + 10 %, palkki 12.1 m
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);harkko 400x400x100 (valettu tai valmis betonilaatta);;;;15;kpl;valettuna 0.24 m³
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);harjateräs T12 (2 varressa + 2 jalassa, limitykset 600);;;;56;m;n. 50 kg
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);harjateräs T10 k200 poikittain jalassa;;;;32;m;n. 20 kg
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);harjateräs T8 hakaset k300;;;;30;m;n. 12 kg
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);säädettävä teräsjalka (harkon päälle);;;;15;kpl;kuumasinkitty, säätö n. 100–150
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);muovikalvo 0,2 mm eristeen päälle;;;;12;m²;
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);muottilauta / -vaneri;;;;6;m²;varren ja jalan sivut
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);bitumikermi pituuspalkkien alle (kaista 150);;;;13;m;
+9 Perustukset (betoni C25/30 XC2/XF1, A500HW);välikekivet / raudoitustuet;;;;25;kpl;
+10 Hankittavat järjestelmät (alustavat tuotevalinnat 11.12.2026);valokate: polykarbonaattiprofiililevy 0,8–1,0 mm, aalto 76/18, UV-suojattu (esim. Palram Suntuf);;;;25,0;m²;"levyt 3,0 m, 5 / lape (hyötyleveys n. 1 m); ruodejako n. 475 – tarkistetaan valmistajan taulukosta lumikuormalle 2,0 kN/m²"
+10 Hankittavat järjestelmät (alustavat tuotevalinnat 11.12.2026);valokatteen harjaprofiili, päätylistat, täytekappaleet;;;;1;erä;harja 4.3 m
+10 Hankittavat järjestelmät (alustavat tuotevalinnat 11.12.2026);lasiseinä: 3 moduulia, karkaistu turvalasi, keskellä liukuovi;;;;1;erä;aukko n. 1155 x 2244, alumiinikehys
+10 Hankittavat järjestelmät (alustavat tuotevalinnat 11.12.2026);päädyn liukulasiovet: 4 lehteä, 3-ratainen ala- ja yläkisko (alumiini);;;;1;erä;leveys 3.25 m, korkeus n. 1.92 m, alakisko ≤ 130 leveä
+10 Hankittavat järjestelmät (alustavat tuotevalinnat 11.12.2026);tiskiallas, hana ja kesävesiliitäntä (tyhjennettävä) + harmaavesiviemäri;;;;1;erä;"takanurkka J-päädyn vieressä; viemäröinti selvitetään (lupa)"

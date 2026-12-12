@@ -26,7 +26,7 @@ PVM = "11.12.2026"
 # ================================================================ OLETUKSET (tarkennetaan)
 OLETUKSET = {
     # tunnus: (arvo, yksikkö, selite, peruste/tila)
-    "sk": (2.75, "kN/m²", "lumikuorma maassa s_k", "OLETUS - tarkistetaan sijaintikunnasta (SFS-EN 1991-1-3 NA)"),
+    "sk": (2.5, "kN/m²", "lumikuorma maassa s_k", "Äänekoski (tilaajan tieto 11.12.2026), SFS-EN 1991-1-3 NA:n kartta"),
     "vb0": (21.0, "m/s", "tuulen perusnopeus v_b,0", "Suomen NA, mantereella 21 m/s"),
     "maasto": ("I", "", "maastoluokka", "OLETUS - avoin järvenranta (varovainen mökkitontille)"),
     "KFI": (1.0, "", "kuormakerroin K_FI", "CC1 sallisi 0,9 - käytetty 1,0 (varmalla puolella)"),
@@ -50,7 +50,7 @@ OLETUKSET = {
     "b_varsi": (220, "mm", "T-anturapalkin varren leveys (näkyvä osa)", "ehdotus"),
     "h_varsi": (None, "mm", "varren korkeus (jalan yläpinnasta yläpintaan -0,130)", "johdettu murskepinnasta"),
     "B_harkko": (400, "mm", "lattian anturaharkko B x B x 100 upotettuna eristeen päälle", "ehdotus"),
-    "t_hirsi": (130, "mm", "hirren paksuus päädyssä J", "OLETUS - mitataan"),
+    "t_hirsi": (150, "mm", "hirren paksuus päädyssä J", "tilaajan mittaus 11.12.2026; kannakkeiden kohdalla hirttä"),
     "hirsi_rhok": (320, "kg/m³", "hirren ominaistiheys (C18 vastaava)", "vanha hirsi, varmalla puolella"),
     "pilari_ala": (-100, "mm", "pilarin alapään korko (pilarikengän yläpinta)", "anturapalkin yläpinta -0,130"),
 }
@@ -89,7 +89,8 @@ PXF2 = [X_IN + FRONT_IN, (X_IN + FRONT_IN + X_OUT) / 2, X_OUT]
 K_RIDGE = MAIN_RIDGE - MAIN_T - 40
 ROOF_BUILD = 25 + 25 + 98 / COS
 EAVE_Y0, EAVE_Y1 = -600, 4800
-RX0, RX1 = 5650, KX1 + 500
+PAATY_RAYS = 535                # päätyräystäs kolmion verhouksen pinnasta (kuten saunassa), otsalauta 22 mukana
+RX0, RX1 = 5650, X_OUT + P / 2 + 92 + PAATY_RAYS - 22
 EDGE_X0 = 5700
 BR_X0, BR_X1 = RX0 + 24, X_OUT
 RAFT_X = []
@@ -1312,7 +1313,7 @@ def selostus(tulokset, herkkyys):
       "osalta lattia riittää; paikallinen pistekuorma voi taivuttaa yksittäistä lautaa. Rakennesuunnittelija "
       "hyväksyy poikkeaman tai osoittaa sen kuorman jakautumisella; muussa tapauksessa jako k350.")
     s(f"- Väli- ja harjapalkkien kannakkeisiin hirsipäätyyn tarvitaan vähintään {r1['K1_pultit']} läpipulttia M16 "
-      "8.8 / kannake (oletettu hirren paksuus 130 mm). Hirsipäädyn rakenne kannakkeiden kohdalla on varmistettava.")
+      "8.8 / kannake (hirren paksuus " + f"{O('t_hirsi'):.0f}" + " mm, kannakkeiden kohdalla hirttä – tilaajan tieto 11.12.).")
     w = r1["taipumat"]["välipalkki"]
     s(f"- Välipalkin taipuma lasiseinän asennuksen jälkeen ≈ {w['wfin'] - w['wG']:.0f} mm → lasiseinän ja "
       f"liukuoven yläliitokseen liikevara ≥ {math.ceil((w['wfin'] - w['wG'] + 3) / 5) * 5:.0f} mm.")
@@ -1333,13 +1334,16 @@ def selostus(tulokset, herkkyys):
     s()
     s("## 6 Puuttuvat lähtötiedot (vaikutus laskelmaan)")
     s()
-    s("1. Kunta/sijainti → s_k, maastoluokka.")
-    s("2. Mittaukset: laattojen paksuus ja reunat, hirsipäädyn J rakenne ja hirren paksuus kannakkeiden "
-      "kohdalla, nykyisen katon alapinnan korko ja räystäs.")
-    s("3. Valokatteen tuote → ruodejako, omapaino, kiinnitys (nosto).")
-    s("4. Lasitus- ja liukuovijärjestelmä → taipumarajat, liikevarat, karmien kiinnitys.")
-    s("5. Raskaat varusteet → paikalliset vahvistukset ja omat perustukset.")
-    s("6. Rakennuslupa ja kunnan vaatimus rakennesuunnittelijasta.")
+    s("Saatu 11.12.2026: Äänekoski (s_k = 2,5 kN/m²), hirsipäädyssä kannakkeiden kohdalla hirttä, hirsi 150 mm, "
+      "laattojen paksuus ja kunto kunnossa, tiskiallas ja vesipiste takanurkkaan J-päädyn viereen (kevyt, ei "
+      "omaa perustusta).")
+    s()
+    s("1. Maastoluokka: oletettu varovaisesti I (järvenranta); tontin ympäristö tarkentaa tuulikuormaa.")
+    s("2. Valokatteen tuote (alustavasti polykarbonaattiprofiililevy) → ruodejako, omapaino, kiinnitys (nosto).")
+    s("3. Lasitus- ja liukuovijärjestelmä (alustavasti alumiinikehyksinen, 3-ratainen pääty) → taipumarajat, "
+      "liikevarat, karmien kiinnitys.")
+    s("4. Ankkureiden ja betoniruuvien tuotteet → ETA-arvot (K4, K5).")
+    s("5. Rakennuslupa ja kunnan vaatimus rakennesuunnittelijasta.")
     s()
     s("## 7 Työmaata koskevat ohjeet (alustava)")
     s()
