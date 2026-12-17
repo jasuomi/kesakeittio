@@ -1280,8 +1280,8 @@ def selostus(tulokset, herkkyys):
     s()
     s("## 3 Lähtötiedot ja oletukset")
     s()
-    s("Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataan mitatuilla/kunnan "
-      "arvoilla ja skripti ajetaan uudelleen.")
+    s("Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne tarkennetaan "
+      "tuotevalinnan yhteydessä ja skripti ajetaan uudelleen.")
     s()
     s.taulu(["suure", "arvo", "peruste / tila"],
             [(v[2], f"{v[0]} {v[1]}".strip(), v[3]) for v in OLETUKSET.values()])

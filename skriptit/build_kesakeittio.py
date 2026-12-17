@@ -386,7 +386,7 @@ def existing_plan(v, roof=True):
     if roof:
         v.pl([(-600, -600), (-600, 4800), (6000, 4800), (6000, 1635), (6410, 1635), (6410, -870),
               (2225, -870), (2225, -600)], "K-EAVE", closed=True)
-        v.text("nykyinen räystäs ja kuistin katto (säilyvät)", 6480, -1050, layer="K-EXIST")
+        v.text("nykyinen räystäs ja kuistin katto (säilyvät)", 6480, FY0 - 900, h=TH * 0.8, layer="K-EXIST")
 
 
 def new_floor_outline(v):
@@ -605,7 +605,7 @@ v1.rect(LOG_END - 70, PR - 70, EDGE_X0 + 60, PR + 70, "K-STEEL")
 for i, j in ROD_BAYS:
     v1.line((X_OUT - P / 2 - 15, PY_END[i] + P / 2), (X_OUT - P / 2 - 15, PY_END[j] - P / 2), "K-BRACE")
 v1.text("tuulisiteet X 40x2", BR_XM, 2600, h=TH * 0.85, layer="K-BRACE", align=TA.BOTTOM_CENTER)
-v1.text("vasat 48x98 k900, valokate", WALL_J + 250, 3650, layer="K-RAFTER")
+v1.text("vasat 48x98 k900, valokate", WALL_J + 250, 3550, layer="K-RAFTER")
 v1.text("harja- ja välipalkit hirsipäätyyn teräskannakkeilla", 5350, 3350, h=TH * 0.8,
         layer="K-STEEL", align=TA.BOTTOM_RIGHT)
 v1.text("KESÄKEITTIÖ +0.028", 8300, 1500, h=TH_T, layer="K-FLOOR", align=TA.MIDDLE_CENTER)
@@ -613,8 +613,8 @@ if not VE2:
     v1.text("lasitus", (PX[1] + PX[3]) / 2, -380, layer="K-GLASS", align=TA.MIDDLE_CENTER)
     v1.text("liukuovi", (PX[0] + PX[1]) / 2, -470, h=TH * 0.8, layer="K-GLASS", align=TA.MIDDLE_CENTER)
 else:
-    v1.text("lasiseinä välipalkin alla", (GW_MODS[0][0] + GW_MODS[0][1]) / 2, GW_Y + 120, h=TH * 0.8,
-            layer="K-GLASS", align=TA.BOTTOM_CENTER)
+    v1.text("lasiseinä välipalkin alla", (GW_MODS[2][0] + GW_MODS[2][1]) / 2, GW_Y - 150, h=TH * 0.8,
+            layer="K-GLASS", align=TA.TOP_CENTER)
     v1.text("liukuovi", (GW_MODS[1][0] + GW_MODS[1][1]) / 2, GW_Y - 420, h=TH * 0.8, layer="K-GLASS",
             align=TA.MIDDLE_CENTER)
     v1.text("AVOIN KATOS", 8300, 420, h=TH, layer="K-FLOOR", align=TA.MIDDLE_CENTER)
@@ -624,8 +624,8 @@ else:
     else:
         v1.text(f"terassi +{TER_Z / 1000:.3f} säilyy", (WALL_J + SLAB_X1) / 2, 1330, h=TH * 0.6, layer="K-EXIST",
                 align=TA.MIDDLE_CENTER)
-v1.text("takaseinä umpi koko korkeudelta, pääty lasitettu", 8300, PR - 450, layer="K-WALL",
-        align=TA.BOTTOM_CENTER)
+v1.text("takaseinä umpi, pääty lasitettu", X_OUT - 150, PR - 300, h=TH * 0.8, layer="K-WALL",
+        align=TA.BOTTOM_RIGHT)
 v1.text("etulattia +0.028, 5 x 28x120", 4300, FY0 + 220, layer="K-FLOOR", align=TA.MIDDLE_CENTER)
 # mitat
 v1.chain_h([WALL_J, KX1], FY1, FY1 + 1150, ["4000"])
@@ -805,7 +805,7 @@ for i, j in ROD_BAYS:                                   # vetotangot ristiin ulo
     v3.line((a, zt), (b, 150), "K-BRACE")
 v3.text("vetotangot ø12", (PY_END[3] + PY_END[4]) / 2, 1100, h=TH * 0.8, layer="K-BRACE", align=TA.BOTTOM_CENTER)
 v3.level(-1700, 0, "±0.000 laatta", 700)
-v3.level(5000, FLOOR_TOP, "+0.028 lattia", 500)
+v3.level(4550, FLOOR_TOP, "+0.028 lattia", 450)
 v3.level(-1700, K_RIDGE, f"+{K_RIDGE / 1000:.3f}".replace(".", ","), 700)
 v3.level(-1700, MAIN_RIDGE, "N+3,300", 700)
 v3.level(-1700, round(EDGE_BOT), f"+{EDGE_BOT / 1000:.3f}".replace(".", ",") + " reunapalkin alapinta", 700)
@@ -947,7 +947,7 @@ v6.text("AP (varsi)", (X_IN + X_OUT) / 2, FY1 - AV - 330, h=TH * 0.85, layer="K-
 v6.chain_h(sorted({round(RX0_), round(GXV)} | {round(x) for x, y in pil_pts if y > TSLAB_Y1}), FY1, FY1 + 650)
 v6.chain_h(sorted({round(x) for x, y in h_pts if y < FACE_B} | {STRIP_X0}), FY0, FY0 - 650)
 v6.chain_h(sorted({round(FX0), round(GXV)} | {round(x) for x in PXF}), FY0, FY0 - 1100)
-ys = sorted({round(y) for x, y in h_pts + pil_pts} | {round(PF - AV / 2), round(FY1 - AV), round(FY1)})
+ys = sorted({round(y) for x, y in h_pts + pil_pts} | {round(PF - AV / 2), round(FY1)})   # varren sisäreuna (163) pois: mitta ei mahtunut
 v6.chain_v(KX1, ys, KX1 + 800)
 for i, s_ in enumerate((f"AP = T-anturapalkki: varsi {AV}x{HV} näkyvä (rasteri),",
                         f"jalka {AJ}x{HJ} eristeen päällä murskeen alla (katkoviiva);",
@@ -1100,7 +1100,7 @@ for r_, row in enumerate(tab):
         msp.add_text(val, height=TH * 0.85, dxfattribs={"layer": "K-TEXT", "style": "OpenSans"}
                      ).set_placement((tx + cols[i], ty - 300 - r_ * 260), align=TA.BOTTOM_LEFT)
 msp.add_line((tx, ty - 360), (tx + 9600, ty - 360), dxfattribs={"layer": "K-TEXT"})
-NOTES4 = f"""#POHJA JA OLETUKSET (TARKENNETAAN)
+NOTES4 = f"""#POHJA JA LÄHTÖTIEDOT
 - Pohja valmis: sorapatja + XPS {st.O('t_xps')} (Finnfoam) + murske 0/32 {st.O('t_murske')}, pinta n. {Z_M / 1000:+.3f}
 - Syviä anturoita ei tehdä; eristettä ei rikota eikä läpäistä
 - Eriste Finnfoam F-300, mitoituslujuus pitkäaikaiselle kuormalle {st.O('sigma_Rd_xps')} kPa

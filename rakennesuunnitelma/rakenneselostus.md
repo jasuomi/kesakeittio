@@ -18,7 +18,7 @@ Avoin/lasitettu puurunkoinen kesäkeittiö (4,0 x 5,6 m) olemassa olevan hirsisa
 
 ## 3 Lähtötiedot ja oletukset
 
-Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne korvataan mitatuilla/kunnan arvoilla ja skripti ajetaan uudelleen.
+Oletukset (OLETUS) ovat varovaisia arvoja, joilla laskelma on tehty; ne tarkennetaan tuotevalinnan yhteydessä ja skripti ajetaan uudelleen.
 
 | suure | arvo | peruste / tila |
 |---|---|---|
